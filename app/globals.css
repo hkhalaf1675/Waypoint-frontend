@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* "Field Ledger" theme -- a drafting-desk, paper-and-ink aesthetic for a tool that's
+   equal parts todo list, calendar, and open-ended tracking ledger. One accent color
+   (rust) carries all emphasis; everything else stays paper/ink. */
+@theme {
+  --color-paper: #f6f1e5;
+  --color-paper-raised: #fffdf8;
+  --color-ink: #211d16;
+  --color-ink-soft: #6b6153;
+  --color-ink-faint: #a69c8a;
+  --color-line: #e5dac2;
+  --color-line-strong: #cfbd98;
+  --color-rust: #bf4f2c;
+  --color-rust-dark: #99381b;
+  --color-rust-soft: #f1dccb;
+  --color-moss: #4f6245;
+  --color-moss-soft: #dde3d2;
+  --color-amber: #a9791a;
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background-color: var(--color-rust);
+  color: var(--color-paper-raised);
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+/* Faint drafting-paper grid -- decorative atmosphere, used only behind hero/auth
+   compositions, never behind dense data views where it would fight for attention. */
+.bg-ledger-grid {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle paper grain -- a single atmospheric detail, applied sparingly. */
+.bg-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.bg-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

@@ -1,0 +1,75 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
+import type { Subscription } from '@/lib/api-types';
+import { Badge, Button, Card, FieldError, PageHeader } from '@/components/ui';
+import { LtrDate } from '@/components/ltr-date';
+
+export default function BillingPage() {
+  const t = useTranslations('billing');
+
+  const { data: subscription, isLoading } = useQuery<Subscription | null>({
+    queryKey: ['billing', 'subscription'],
+    queryFn: () => apiFetch<Subscription | null>('/billing/subscription'),
+  });
+
+  const checkout = useMutation({
+    mutationFn: () => apiFetch<{ url: string | null }>('/billing/checkout-session', { method: 'POST' }),
+    onSuccess: (res) => {
+      if (res.url) window.location.href = res.url;
+    },
+  });
+
+  const portal = useMutation({
+    mutationFn: () => apiFetch<{ url: string | null }>('/billing/portal-session'),
+    onSuccess: (res) => {
+      if (res.url) window.location.href = res.url;
+    },
+  });
+
+  return (
+    <div className="max-w-md">
+      <PageHeader eyebrow={t('eyebrow')} title={t('title')} />
+
+      {isLoading ? (
+        <p className="mt-6 font-mono text-sm text-ink-faint">{t('loading')}</p>
+      ) : subscription ? (
+        <Card className="mt-6 p-6">
+          <div className="flex items-center justify-between">
+            <p className="font-display text-xl text-ink">{subscription.plan}</p>
+            <Badge tone={subscription.status === 'active' ? 'success' : 'warning'}>
+              {subscription.status}
+            </Badge>
+          </div>
+          {subscription.currentPeriodEnd && (
+            <p className="mt-2 font-mono text-xs text-ink-soft">
+              {t('renews')}{' '}
+              <LtrDate
+                value={new Date(subscription.currentPeriodEnd)}
+                options={{ year: 'numeric', month: '2-digit', day: '2-digit' }}
+              />
+            </p>
+          )}
+          <Button variant="outline" className="mt-6" onClick={() => portal.mutate()}>
+            {t('manage')}
+          </Button>
+        </Card>
+      ) : (
+        <Card className="mt-6 p-6">
+          <p className="text-ink-soft">{t('noSubscription')}</p>
+          <Button
+            variant="accent"
+            className="mt-5"
+            disabled={checkout.isPending}
+            onClick={() => checkout.mutate()}
+          >
+            {t('subscribe')}
+          </Button>
+          {checkout.isError && <FieldError>{t('checkoutError')}</FieldError>}
+        </Card>
+      )}
+    </div>
+  );
+}

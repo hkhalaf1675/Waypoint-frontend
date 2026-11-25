@@ -1,0 +1,158 @@
+{
+  "common": {
+    "somethingWrong": "Something went wrong."
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ar": "Arabic"
+  },
+  "nav": {
+    "brand": "Waypoint",
+    "pricing": "Pricing",
+    "login": "Log in",
+    "signup": "Sign up",
+    "todos": "Todos",
+    "calendar": "Calendar",
+    "sections": "Sections",
+    "billing": "Billing",
+    "profile": "Profile",
+    "logout": "Log out",
+    "loading": "Loading…"
+  },
+  "marketing": {
+    "footer": "Waypoint — a personal operating system",
+    "home": {
+      "eyebrow": "One account. Everything you track.",
+      "titlePre": "Run your day,",
+      "titleAnd": "and",
+      "titlePost": "keep the ledger of everything you follow.",
+      "description": "Todos, a calendar that reminds you, and open-ended custom sections — a trade log, a price watch, a reading list — all on one engine.",
+      "getStarted": "Get started",
+      "seePricing": "See pricing",
+      "entry01Title": "Todos",
+      "entry01Copy": "Plain tasks with due dates, swept into the same reminder engine as everything else.",
+      "entry02Title": "Calendar",
+      "entry02Copy": "A reminding calendar that actually nudges you — recurrence included, no setup.",
+      "entry03Title": "Sections",
+      "entry03Copy": "Open-ended tables you define yourself: a trade log, a price watch, a reading list."
+    },
+    "pricing": {
+      "eyebrow": "Pricing",
+      "title": "One plan. No tiers to parse.",
+      "planName": "Pro",
+      "singlePlan": "Single plan",
+      "description": "Unlimited todos, calendar, and custom sections. Manage your subscription any time from Settings once you're signed in.",
+      "cta": "Start free trial"
+    }
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "passwordRequired": "Password is required",
+    "atLeast8": "At least 8 characters",
+    "somethingWrong": "Something went wrong.",
+    "login": {
+      "eyebrow": "Welcome back",
+      "title": "Log in",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "noAccount": "No account?",
+      "signupLink": "Sign up"
+    },
+    "signup": {
+      "eyebrow": "Start tracking",
+      "title": "Sign up",
+      "submit": "Sign up",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in"
+    }
+  },
+  "todos": {
+    "eyebrow": "Ledger 01",
+    "title": "Todos",
+    "placeholder": "What needs doing?",
+    "add": "Add",
+    "loading": "Loading…",
+    "due": "Due",
+    "remove": "Remove",
+    "empty": "Nothing yet."
+  },
+  "calendar": {
+    "eyebrow": "Ledger 02",
+    "title": "Calendar",
+    "prev": "Prev",
+    "next": "Next",
+    "placeholder": "Event title",
+    "add": "Add",
+    "loading": "Loading…",
+    "empty": "Nothing this week."
+  },
+  "sections": {
+    "eyebrow": "Ledger 03",
+    "title": "Sections",
+    "description": "A section is a table with whatever columns you give it — a trade log, a price watch, a reading list.",
+    "placeholder": "New section name",
+    "create": "Create",
+    "loading": "Loading…",
+    "empty": "No sections yet.",
+    "rename": "Rename",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "deleteConfirm": "Delete \"{name}\"? This also deletes its fields and entries."
+  },
+  "sectionDetail": {
+    "eyebrow": "Section",
+    "rename": "Rename",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "sectionNameLabel": "Section name",
+    "deleteSectionConfirm": "Delete \"{name}\"? This also deletes its fields and entries.",
+    "fields": "Fields",
+    "addField": "+ Add field",
+    "keyPlaceholder": "key (e.g. side)",
+    "labelPlaceholder": "Label",
+    "optionsPlaceholder": "options (if select), comma-separated",
+    "required": "required",
+    "add": "Add",
+    "noFields": "No fields yet.",
+    "edit": "Edit",
+    "moveUp": "Move field up",
+    "moveDown": "Move field down",
+    "deleteFieldConfirm": "Delete field \"{label}\"? Existing entries lose this value.",
+    "entries": "Entries",
+    "addFieldFirst": "Add a field above before adding entries.",
+    "addEntry": "Add entry",
+    "noEntries": "No entries yet.",
+    "loading": "Loading…"
+  },
+  "fieldTypes": {
+    "text": "Text",
+    "number": "Number",
+    "currency": "Currency",
+    "date": "Date",
+    "select": "Select",
+    "boolean": "Boolean",
+    "url": "URL"
+  },
+  "profile": {
+    "eyebrow": "Account",
+    "title": "Profile",
+    "displayName": "Display name",
+    "save": "Save",
+    "saved": "Saved"
+  },
+  "billing": {
+    "eyebrow": "Account",
+    "title": "Billing",
+    "loading": "Loading…",
+    "noSubscription": "No active subscription.",
+    "subscribe": "Subscribe",
+    "manage": "Manage billing",
+    "renews": "Renews",
+    "checkoutError": "Couldn't start checkout — Stripe isn't configured with real keys yet."
+  }
+}
