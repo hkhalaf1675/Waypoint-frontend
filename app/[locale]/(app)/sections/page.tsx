@@ -6,12 +6,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { Section } from '@/lib/api-types';
 import { Link } from '@/i18n/navigation';
-import { Button, Card, Input, PageHeader } from '@/components/ui';
+import { Button, Card, Input, PageHeader, Select } from '@/components/ui';
+
+type SectionKindOption = 'custom' | 'finance';
+// 'single': one plain amount per entry, no direction -- suits an income-only or an
+// expenses-only tracker equally, since the name itself doesn't assume income.
+// 'dual': each entry is tagged income/outcome, for a real income-and-expenses ledger.
+type FlowMode = 'single' | 'dual';
 
 export default function SectionsPage() {
   const t = useTranslations('sections');
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
+  const [kind, setKind] = useState<SectionKindOption>('custom');
+  const [flowMode, setFlowMode] = useState<FlowMode>('single');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
 
@@ -21,9 +29,15 @@ export default function SectionsPage() {
   });
 
   const createSection = useMutation({
-    mutationFn: () => apiFetch<Section>('/sections', { method: 'POST', body: { name } }),
+    mutationFn: () =>
+      apiFetch<Section>('/sections', {
+        method: 'POST',
+        body: { name, kind, ...(kind === 'finance' ? { flowMode } : {}) },
+      }),
     onSuccess: () => {
       setName('');
+      setKind('custom');
+      setFlowMode('single');
       queryClient.invalidateQueries({ queryKey: ['sections'] });
     },
   });
@@ -62,7 +76,7 @@ export default function SectionsPage() {
           e.preventDefault();
           if (name.trim()) createSection.mutate();
         }}
-        className="mt-6 flex gap-2"
+        className="mt-6 flex flex-wrap gap-2"
       >
         <Input
           value={name}
@@ -70,6 +84,26 @@ export default function SectionsPage() {
           placeholder={t('placeholder')}
           className="min-w-0 flex-1"
         />
+        <Select
+          value={kind}
+          onChange={(e) => setKind(e.target.value as SectionKindOption)}
+          className="w-auto"
+          aria-label={t('kindLabel')}
+        >
+          <option value="custom">{t('kindCustom')}</option>
+          <option value="finance">{t('kindFinance')}</option>
+        </Select>
+        {kind === 'finance' && (
+          <Select
+            value={flowMode}
+            onChange={(e) => setFlowMode(e.target.value as FlowMode)}
+            className="w-auto"
+            aria-label={t('flowModeLabel')}
+          >
+            <option value="single">{t('flowModeSingle')}</option>
+            <option value="dual">{t('flowModeDual')}</option>
+          </Select>
+        )}
         <Button type="submit" variant="accent" disabled={createSection.isPending}>
           {t('create')}
         </Button>

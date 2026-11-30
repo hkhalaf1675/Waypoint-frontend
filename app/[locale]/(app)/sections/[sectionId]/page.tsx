@@ -11,7 +11,10 @@ import { useRouter } from '@/i18n/navigation';
 import { apiFetch, ApiError } from '@/lib/api-client';
 import type { Section, SectionEntry, SectionField, FieldType } from '@/lib/api-types';
 import { useSectionSchema } from '@/lib/sections/use-section-schema';
-import { Button, Card, FieldError, Input, Label, PageHeader, Select } from '@/components/ui';
+import { FieldInput, optionsToString } from '@/lib/sections/field-input';
+import { FINANCE_RESERVED_KEYS } from '@/lib/sections/finance';
+import { Badge, Button, Card, FieldError, Input, Label, PageHeader, Select } from '@/components/ui';
+import { FinanceEntriesView } from '@/components/sections/finance-entries-view';
 
 const FIELD_TYPES: FieldType[] = ['text', 'number', 'currency', 'date', 'select', 'boolean', 'url'];
 
@@ -33,40 +36,6 @@ const editFieldSchema = z.object({
   options: z.string().optional(),
 });
 type EditFieldForm = z.infer<typeof editFieldSchema>;
-
-function optionsToString(field: SectionField): string {
-  const options = field.config.options as string[] | undefined;
-  return options?.join(', ') ?? '';
-}
-
-/** One input per field, chosen by fieldType -- the dynamic-form-from-field-config
- * piece the architecture doc calls out as the hardest part of this page. */
-function FieldInput({ field, register }: { field: SectionField; register: ReturnType<typeof useForm<FieldValues>>['register'] }) {
-  switch (field.fieldType) {
-    case 'boolean':
-      return <input type="checkbox" {...register(field.key)} className="h-4 w-4 accent-rust" />;
-    case 'number':
-    case 'currency':
-      return <Input type="number" step="any" {...register(field.key)} className="py-1.5 text-sm" />;
-    case 'date':
-      return <Input type="date" {...register(field.key)} className="py-1.5 text-sm" />;
-    case 'select': {
-      const options = (field.config.options as string[] | undefined) ?? [];
-      return (
-        <Select {...register(field.key)} className="py-1.5 text-sm">
-          <option value="">—</option>
-          {options.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </Select>
-      );
-    }
-    default:
-      return <Input type="text" {...register(field.key)} className="py-1.5 text-sm" />;
-  }
-}
 
 export default function SectionDetailPage() {
   const t = useTranslations('sectionDetail');
@@ -93,6 +62,7 @@ export default function SectionDetailPage() {
   });
 
   const fields = section?.fields ?? [];
+  const isFinance = section?.kind === 'finance';
   const entrySchema = useSectionSchema(fields);
   const entryForm = useForm({ resolver: zodResolver(entrySchema) });
 
@@ -209,7 +179,14 @@ export default function SectionDetailPage() {
     });
   }
 
+  function isReservedField(field: SectionField): boolean {
+    return isFinance && (FINANCE_RESERVED_KEYS as readonly string[]).includes(field.key);
+  }
+
   function confirmDeleteField(field: SectionField) {
+    // Mirrors the backend guard (sections.service.ts#removeField) -- defense in
+    // depth in case this handler is ever reached despite the button being hidden.
+    if (isReservedField(field)) return;
     if (window.confirm(t('deleteFieldConfirm', { label: field.label }))) {
       removeField.mutate(field.id);
     }
@@ -394,72 +371,82 @@ export default function SectionDetailPage() {
               >
                 {t('edit')}
               </button>
-              <button
-                onClick={() => confirmDeleteField(field)}
-                className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-rust-dark"
-              >
-                {t('delete')}
-              </button>
+              {isReservedField(field) ? (
+                <Badge tone="neutral">{t('reservedFieldBadge')}</Badge>
+              ) : (
+                <button
+                  onClick={() => confirmDeleteField(field)}
+                  className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-rust-dark"
+                >
+                  {t('delete')}
+                </button>
+              )}
             </div>
           ),
         )}
         {fields.length === 0 && <p className="px-4 py-6 text-center text-sm text-ink-soft">{t('noFields')}</p>}
       </Card>
 
-      <h2 className="mt-10 font-mono text-xs uppercase tracking-[0.1em] text-ink-soft">{t('entries')}</h2>
-
-      {fields.length === 0 ? (
-        <p className="mt-2 text-sm text-ink-soft">{t('addFieldFirst')}</p>
+      {isFinance ? (
+        <FinanceEntriesView sectionId={sectionId} fields={fields} entries={entries ?? []} />
       ) : (
         <>
-          <form
-            onSubmit={entryForm.handleSubmit((values) => addEntry.mutate(values))}
-            className="mt-3 flex flex-wrap items-end gap-3 rounded-md border border-line bg-paper-raised p-4"
-          >
-            {fields.map((field) => (
-              <div key={field.id}>
-                <Label className="normal-case tracking-normal">{field.label}</Label>
-                <div className="mt-1">
-                  <FieldInput field={field} register={entryForm.register} />
-                </div>
-              </div>
-            ))}
-            <Button type="submit" variant="accent" className="px-3 py-1.5 text-xs">
-              {t('addEntry')}
-            </Button>
-          </form>
-          <FieldError>{entryError}</FieldError>
+          <h2 className="mt-10 font-mono text-xs uppercase tracking-[0.1em] text-ink-soft">{t('entries')}</h2>
 
-          <Card className="mt-4 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line text-left">
-                  {fields.map((f) => (
-                    <th
-                      key={f.id}
-                      className="px-4 py-2.5 font-mono text-[11px] uppercase tracking-wide text-ink-soft"
-                    >
-                      {f.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {entries?.map((entry) => (
-                  <tr key={entry.id} className="border-b border-line">
-                    {fields.map((f) => (
-                      <td key={f.id} className="px-4 py-2.5 text-ink">
-                        {String(entry.data[f.key] ?? '')}
-                      </td>
-                    ))}
-                  </tr>
+          {fields.length === 0 ? (
+            <p className="mt-2 text-sm text-ink-soft">{t('addFieldFirst')}</p>
+          ) : (
+            <>
+              <form
+                onSubmit={entryForm.handleSubmit((values) => addEntry.mutate(values))}
+                className="mt-3 flex flex-wrap items-end gap-3 rounded-md border border-line bg-paper-raised p-4"
+              >
+                {fields.map((field) => (
+                  <div key={field.id}>
+                    <Label className="normal-case tracking-normal">{field.label}</Label>
+                    <div className="mt-1">
+                      <FieldInput field={field} register={entryForm.register} />
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-            {entries?.length === 0 && (
-              <p className="px-4 py-8 text-center text-sm text-ink-soft">{t('noEntries')}</p>
-            )}
-          </Card>
+                <Button type="submit" variant="accent" className="px-3 py-1.5 text-xs">
+                  {t('addEntry')}
+                </Button>
+              </form>
+              <FieldError>{entryError}</FieldError>
+
+              <Card className="mt-4 overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-line text-left">
+                      {fields.map((f) => (
+                        <th
+                          key={f.id}
+                          className="px-4 py-2.5 font-mono text-[11px] uppercase tracking-wide text-ink-soft"
+                        >
+                          {f.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {entries?.map((entry) => (
+                      <tr key={entry.id} className="border-b border-line">
+                        {fields.map((f) => (
+                          <td key={f.id} className="px-4 py-2.5 text-ink">
+                            {String(entry.data[f.key] ?? '')}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {entries?.length === 0 && (
+                  <p className="px-4 py-8 text-center text-sm text-ink-soft">{t('noEntries')}</p>
+                )}
+              </Card>
+            </>
+          )}
         </>
       )}
     </div>

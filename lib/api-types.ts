@@ -27,7 +27,7 @@ export interface Section {
   ownerId: string;
   name: string;
   icon: string | null;
-  kind: 'todo' | 'calendar' | 'custom';
+  kind: 'todo' | 'calendar' | 'custom' | 'finance';
   position: number;
   fields?: SectionField[];
 }

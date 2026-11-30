@@ -101,10 +101,17 @@
     "delete": "Delete",
     "save": "Save",
     "cancel": "Cancel",
-    "deleteConfirm": "Delete \"{name}\"? This also deletes its fields and entries."
+    "deleteConfirm": "Delete \"{name}\"? This also deletes its fields and entries.",
+    "kindLabel": "Section type",
+    "kindCustom": "Custom",
+    "kindFinance": "Finance (income/expenses)",
+    "flowModeLabel": "Tracks",
+    "flowModeSingle": "One type",
+    "flowModeDual": "Income & outcome (two types)"
   },
   "sectionDetail": {
     "eyebrow": "Section",
+    "reservedFieldBadge": "Required",
     "rename": "Rename",
     "delete": "Delete",
     "save": "Save",
@@ -128,6 +135,18 @@
     "addEntry": "Add entry",
     "noEntries": "No entries yet.",
     "loading": "Loading…"
+  },
+  "financeSection": {
+    "entries": "Entries",
+    "granularityDay": "Day",
+    "granularityMonth": "Month",
+    "granularityYear": "Year",
+    "totalIncome": "Income",
+    "totalOutcome": "Outcome",
+    "totalNet": "Net",
+    "addEntry": "Add entry",
+    "deleteEntryConfirm": "Delete this entry?",
+    "noEntries": "No entries yet."
   },
   "fieldTypes": {
     "text": "Text",

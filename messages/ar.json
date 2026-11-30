@@ -101,10 +101,17 @@
     "delete": "حذف",
     "save": "حفظ",
     "cancel": "إلغاء",
-    "deleteConfirm": "حذف \"{name}\"؟ سيؤدي هذا أيضًا إلى حذف حقوله ومُدخلاته."
+    "deleteConfirm": "حذف \"{name}\"؟ سيؤدي هذا أيضًا إلى حذف حقوله ومُدخلاته.",
+    "kindLabel": "نوع القسم",
+    "kindCustom": "مخصّص",
+    "kindFinance": "مالي (دخل/مصروفات)",
+    "flowModeLabel": "يتتبّع",
+    "flowModeSingle": "نوع واحد",
+    "flowModeDual": "الدخل والمصروفات (نوعان)"
   },
   "sectionDetail": {
     "eyebrow": "القسم",
+    "reservedFieldBadge": "مطلوب",
     "rename": "إعادة التسمية",
     "delete": "حذف",
     "save": "حفظ",
@@ -128,6 +135,18 @@
     "addEntry": "إضافة مُدخل",
     "noEntries": "لا توجد مُدخلات بعد.",
     "loading": "جارٍ التحميل…"
+  },
+  "financeSection": {
+    "entries": "المُدخلات",
+    "granularityDay": "يوم",
+    "granularityMonth": "شهر",
+    "granularityYear": "سنة",
+    "totalIncome": "الدخل",
+    "totalOutcome": "المصروفات",
+    "totalNet": "الصافي",
+    "addEntry": "إضافة مُدخل",
+    "deleteEntryConfirm": "حذف هذا المُدخل؟",
+    "noEntries": "لا توجد مُدخلات بعد."
   },
   "fieldTypes": {
     "text": "نص",
