@@ -11,6 +11,7 @@ import { useSectionSchema } from '@/lib/sections/use-section-schema';
 import { FieldInput } from '@/lib/sections/field-input';
 import { Button, FieldError, Label } from '@/components/ui';
 import { LtrDate } from '@/components/ltr-date';
+import { useConfirm } from '@/components/confirm-dialog';
 
 /** The expanded, per-bucket list of individual finance transactions: display +
  * inline edit + delete for each entry, plus an always-visible add form (same
@@ -31,6 +32,7 @@ export function FinanceEntryList({
   const t = useTranslations('financeSection');
   const tDetail = useTranslations('sectionDetail');
   const tCommon = useTranslations('common');
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -72,8 +74,8 @@ export function FinanceEntryList({
     editForm.reset(entry.data);
   }
 
-  function confirmDeleteEntry(entryId: string) {
-    if (window.confirm(t('deleteEntryConfirm'))) {
+  async function confirmDeleteEntry(entryId: string) {
+    if (await confirm(t('deleteEntryConfirm'))) {
       removeEntry.mutate(entryId);
     }
   }

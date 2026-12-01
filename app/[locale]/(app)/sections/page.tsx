@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api-client';
 import type { Section } from '@/lib/api-types';
 import { Link } from '@/i18n/navigation';
 import { Button, Card, Input, PageHeader, Select } from '@/components/ui';
+import { useConfirm } from '@/components/confirm-dialog';
 
 type SectionKindOption = 'custom' | 'finance';
 // 'single': one plain amount per entry, no direction -- suits an income-only or an
@@ -16,6 +17,7 @@ type FlowMode = 'single' | 'dual';
 
 export default function SectionsPage() {
   const t = useTranslations('sections');
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [kind, setKind] = useState<SectionKindOption>('custom');
@@ -61,8 +63,8 @@ export default function SectionsPage() {
     setEditName(section.name);
   }
 
-  function confirmDelete(section: Section) {
-    if (window.confirm(t('deleteConfirm', { name: section.name }))) {
+  async function confirmDelete(section: Section) {
+    if (await confirm(t('deleteConfirm', { name: section.name }))) {
       removeSection.mutate(section.id);
     }
   }

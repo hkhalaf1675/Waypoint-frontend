@@ -7,9 +7,11 @@ import { apiFetch } from '@/lib/api-client';
 import type { Todo } from '@/lib/api-types';
 import { Button, Card, Input, PageHeader } from '@/components/ui';
 import { LtrDate } from '@/components/ltr-date';
+import { useConfirm } from '@/components/confirm-dialog';
 
 export default function TodosPage() {
   const t = useTranslations('todos');
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [dueAt, setDueAt] = useState('');
@@ -42,6 +44,12 @@ export default function TodosPage() {
     mutationFn: (id: string) => apiFetch(`/todos/${id}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['todos'] }),
   });
+
+  async function confirmRemove(todo: Todo) {
+    if (await confirm(t('removeConfirm', { title: todo.title }))) {
+      removeTodo.mutate(todo.id);
+    }
+  }
 
   return (
     <div className="max-w-2xl">
@@ -97,7 +105,7 @@ export default function TodosPage() {
                   </p>
                 )}
               </div>
-              <Button type="button" variant="destructive" onClick={() => removeTodo.mutate(todo.id)}>
+              <Button type="button" variant="destructive" onClick={() => confirmRemove(todo)}>
                 {t('remove')}
               </Button>
             </div>

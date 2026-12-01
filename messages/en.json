@@ -2,6 +2,10 @@
   "common": {
     "somethingWrong": "Something went wrong."
   },
+  "confirmDialog": {
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
   "language": {
     "label": "Language",
     "en": "English",
@@ -77,6 +81,7 @@
     "loading": "Loading…",
     "due": "Due",
     "remove": "Remove",
+    "removeConfirm": "Remove \"{title}\"?",
     "empty": "Nothing yet."
   },
   "calendar": {
@@ -87,7 +92,10 @@
     "placeholder": "Event title",
     "add": "Add",
     "loading": "Loading…",
-    "empty": "Nothing this week."
+    "empty": "Nothing this week.",
+    "remove": "Remove",
+    "removeConfirm": "Delete \"{title}\"?",
+    "removeRecurringConfirm": "Delete \"{title}\"? This is a recurring event — every occurrence will be removed."
   },
   "sections": {
     "eyebrow": "Ledger 03",
@@ -122,9 +130,12 @@
     "addField": "+ Add field",
     "keyPlaceholder": "key (e.g. side)",
     "labelPlaceholder": "Label",
+    "typeLabel": "Type",
     "optionsPlaceholder": "options (if select), comma-separated",
+    "aggregateFieldLabel": "Aggregate",
     "required": "required",
     "add": "Add",
+    "addFieldSubmit": "Add field",
     "noFields": "No fields yet.",
     "edit": "Edit",
     "moveUp": "Move field up",
@@ -134,7 +145,33 @@
     "addFieldFirst": "Add a field above before adding entries.",
     "addEntry": "Add entry",
     "noEntries": "No entries yet.",
-    "loading": "Loading…"
+    "deleteEntryConfirm": "Delete this entry?",
+    "booleanYes": "Yes",
+    "booleanNo": "No",
+    "loading": "Loading…",
+    "totalsRowLabel": "Total"
+  },
+  "aggregates": {
+    "none": "None",
+    "sum": "Sum",
+    "avg": "Average",
+    "min": "Min",
+    "max": "Max",
+    "count": "Count"
+  },
+  "sectionOperations": {
+    "title": "Operations",
+    "addOperation": "+ Add operation",
+    "labelPlaceholder": "Label (e.g. Net)",
+    "expressionPlaceholder": "sum(income) - sum(outcome)",
+    "expressionHelp": "Combine fields with sum, avg, min, max or count, e.g. sum(income) - sum(outcome).",
+    "deleteConfirm": "Delete the \"{label}\" operation?",
+    "invalidExpression": "This formula isn't valid: {message}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "noOperations": "No operations yet."
   },
   "financeSection": {
     "entries": "Entries",

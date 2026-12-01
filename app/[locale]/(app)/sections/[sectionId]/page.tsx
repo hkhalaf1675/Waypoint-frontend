@@ -13,10 +13,19 @@ import type { Section, SectionEntry, SectionField, FieldType } from '@/lib/api-t
 import { useSectionSchema } from '@/lib/sections/use-section-schema';
 import { FieldInput, optionsToString } from '@/lib/sections/field-input';
 import { FINANCE_RESERVED_KEYS } from '@/lib/sections/finance';
+import { FIELD_AGGREGATES, computeFieldAggregate, type FieldAggregate } from '@/lib/sections/aggregate';
 import { Badge, Button, Card, FieldError, Input, Label, PageHeader, Select } from '@/components/ui';
+import { LtrDate } from '@/components/ltr-date';
 import { FinanceEntriesView } from '@/components/sections/finance-entries-view';
+import { SectionOperations } from '@/components/sections/section-operations';
+import { useConfirm } from '@/components/confirm-dialog';
 
 const FIELD_TYPES: FieldType[] = ['text', 'number', 'currency', 'date', 'select', 'boolean', 'url'];
+const AGGREGATE_OPTIONS = ['', ...FIELD_AGGREGATES] as const;
+
+function isNumericType(fieldType: FieldType): boolean {
+  return fieldType === 'number' || fieldType === 'currency';
+}
 
 const addFieldSchema = z.object({
   key: z.string().min(1).regex(/^[a-z][a-z0-9_]*$/, 'lowercase snake_case'),
@@ -24,6 +33,7 @@ const addFieldSchema = z.object({
   fieldType: z.enum(FIELD_TYPES),
   required: z.boolean(),
   options: z.string().optional(), // comma-separated, only used for "select"
+  aggregate: z.enum(AGGREGATE_OPTIONS).optional(),
 });
 type AddFieldForm = z.infer<typeof addFieldSchema>;
 
@@ -34,19 +44,23 @@ const editFieldSchema = z.object({
   label: z.string().min(1),
   required: z.boolean(),
   options: z.string().optional(),
+  aggregate: z.enum(AGGREGATE_OPTIONS).optional(),
 });
 type EditFieldForm = z.infer<typeof editFieldSchema>;
 
 export default function SectionDetailPage() {
   const t = useTranslations('sectionDetail');
   const tFieldTypes = useTranslations('fieldTypes');
+  const tAggregates = useTranslations('aggregates');
   const tCommon = useTranslations('common');
+  const confirm = useConfirm();
   const { sectionId } = useParams<{ sectionId: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [entryError, setEntryError] = useState<string | null>(null);
   const [showAddField, setShowAddField] = useState(false);
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
+  const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
   const [editingSection, setEditingSection] = useState(false);
   const [sectionName, setSectionName] = useState('');
 
@@ -65,11 +79,13 @@ export default function SectionDetailPage() {
   const isFinance = section?.kind === 'finance';
   const entrySchema = useSectionSchema(fields);
   const entryForm = useForm({ resolver: zodResolver(entrySchema) });
+  const editEntryForm = useForm({ resolver: zodResolver(entrySchema) });
 
   const fieldForm = useForm<AddFieldForm>({
     resolver: zodResolver(addFieldSchema),
-    defaultValues: { key: '', label: '', fieldType: 'text', required: false, options: '' },
+    defaultValues: { key: '', label: '', fieldType: 'text', required: false, options: '', aggregate: '' },
   });
+  const addFieldType = fieldForm.watch('fieldType');
 
   const editFieldForm = useForm<EditFieldForm>({ resolver: zodResolver(editFieldSchema) });
 
@@ -108,6 +124,7 @@ export default function SectionDetailPage() {
             ...(values.fieldType === 'select'
               ? { options: values.options?.split(',').map((s) => s.trim()).filter(Boolean) }
               : {}),
+            ...(values.aggregate ? { aggregate: values.aggregate } : {}),
           },
         },
       }),
@@ -129,6 +146,7 @@ export default function SectionDetailPage() {
             ...(values.fieldType === 'select'
               ? { options: values.options?.split(',').map((s) => s.trim()).filter(Boolean) }
               : {}),
+            ...(values.aggregate ? { aggregate: values.aggregate } : {}),
           },
         },
       }),
@@ -176,6 +194,7 @@ export default function SectionDetailPage() {
       label: field.label,
       required: Boolean(field.config.required),
       options: optionsToString(field),
+      aggregate: (field.config.aggregate as FieldAggregate | undefined) ?? '',
     });
   }
 
@@ -183,11 +202,11 @@ export default function SectionDetailPage() {
     return isFinance && (FINANCE_RESERVED_KEYS as readonly string[]).includes(field.key);
   }
 
-  function confirmDeleteField(field: SectionField) {
+  async function confirmDeleteField(field: SectionField) {
     // Mirrors the backend guard (sections.service.ts#removeField) -- defense in
     // depth in case this handler is ever reached despite the button being hidden.
     if (isReservedField(field)) return;
-    if (window.confirm(t('deleteFieldConfirm', { label: field.label }))) {
+    if (await confirm(t('deleteFieldConfirm', { label: field.label }))) {
       removeField.mutate(field.id);
     }
   }
@@ -201,6 +220,50 @@ export default function SectionDetailPage() {
     },
     onError: (err) => setEntryError(err instanceof ApiError ? err.message : tCommon('somethingWrong')),
   });
+
+  const editEntry = useMutation({
+    mutationFn: ({ entryId, data }: { entryId: string; data: FieldValues }) =>
+      apiFetch(`/sections/${sectionId}/entries/${entryId}`, { method: 'PATCH', body: data }),
+    onSuccess: () => {
+      setEditingEntryId(null);
+      queryClient.invalidateQueries({ queryKey: ['sections', sectionId, 'entries'] });
+    },
+  });
+
+  const removeEntry = useMutation({
+    mutationFn: (entryId: string) => apiFetch(`/sections/${sectionId}/entries/${entryId}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['sections', sectionId, 'entries'] }),
+  });
+
+  function startEditEntry(entry: SectionEntry) {
+    setEditingEntryId(entry.id);
+    editEntryForm.reset(entry.data);
+  }
+
+  async function confirmDeleteEntry(entryId: string) {
+    if (await confirm(t('deleteEntryConfirm'))) {
+      removeEntry.mutate(entryId);
+    }
+  }
+
+  function renderEntryValue(field: SectionField, entry: SectionEntry) {
+    const raw = entry.data[field.key];
+    if (raw === undefined || raw === null || raw === '') return '';
+    if (field.fieldType === 'date') {
+      return <LtrDate value={new Date(raw as string)} options={{ year: 'numeric', month: '2-digit', day: '2-digit' }} />;
+    }
+    if (field.fieldType === 'number' || field.fieldType === 'currency') {
+      return (
+        <span dir="ltr" className="font-outlier">
+          {String(raw)}
+        </span>
+      );
+    }
+    if (field.fieldType === 'boolean') {
+      return raw ? t('booleanYes') : t('booleanNo');
+    }
+    return String(raw);
+  }
 
   if (!section) return <p className="text-sm text-muted">{t('loading')}</p>;
 
@@ -248,8 +311,8 @@ export default function SectionDetailPage() {
               </Button>
               <Button
                 variant="destructive"
-                onClick={() => {
-                  if (window.confirm(t('deleteSectionConfirm', { name: section.name }))) {
+                onClick={async () => {
+                  if (await confirm(t('deleteSectionConfirm', { name: section.name }))) {
                     deleteSection.mutate();
                   }
                 }}
@@ -274,28 +337,77 @@ export default function SectionDetailPage() {
       {showAddField && (
         <form
           onSubmit={fieldForm.handleSubmit((values) => addField.mutate(values))}
-          className="mt-3 flex flex-wrap items-end gap-2 rounded-[var(--radius-input)] bg-paper-2 p-4"
+          className="mt-3 rounded-[var(--radius-input)] bg-paper-2 p-4"
         >
-          <Input {...fieldForm.register('key')} placeholder={t('keyPlaceholder')} className="w-auto min-h-0 py-1.5 text-sm" />
-          <Input {...fieldForm.register('label')} placeholder={t('labelPlaceholder')} className="w-auto min-h-0 py-1.5 text-sm" />
-          <Select {...fieldForm.register('fieldType')} className="w-auto min-h-0 py-1.5 text-sm">
-            {FIELD_TYPES.map((ft) => (
-              <option key={ft} value={ft}>
-                {tFieldTypes(ft)}
-              </option>
-            ))}
-          </Select>
-          <Input
-            {...fieldForm.register('options')}
-            placeholder={t('optionsPlaceholder')}
-            className="w-auto min-h-0 py-1.5 text-sm"
-          />
-          <label className="flex items-center gap-1.5 text-sm text-muted">
-            <input type="checkbox" {...fieldForm.register('required')} className="accent-[var(--color-accent-2)]" /> {t('required')}
-          </label>
-          <Button type="submit" variant="accent" className="min-h-0 px-3 py-1.5 text-xs">
-            {t('add')}
-          </Button>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="min-w-0">
+              <Label htmlFor="new-field-key">{t('keyPlaceholder')}</Label>
+              <Input
+                id="new-field-key"
+                {...fieldForm.register('key')}
+                placeholder={t('keyPlaceholder')}
+                autoComplete="off"
+                spellCheck={false}
+                className="mt-1 min-h-9 py-1.5 text-sm"
+              />
+            </div>
+            <div className="min-w-0">
+              <Label htmlFor="new-field-label">{t('labelPlaceholder')}</Label>
+              <Input
+                id="new-field-label"
+                {...fieldForm.register('label')}
+                placeholder={t('labelPlaceholder')}
+                autoComplete="off"
+                className="mt-1 min-h-9 py-1.5 text-sm"
+              />
+            </div>
+            <div className="min-w-0">
+              <Label htmlFor="new-field-type">{t('typeLabel')}</Label>
+              <Select id="new-field-type" {...fieldForm.register('fieldType')} className="mt-1 min-h-9 py-1.5 text-sm">
+                {FIELD_TYPES.map((ft) => (
+                  <option key={ft} value={ft}>
+                    {tFieldTypes(ft)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="min-w-0">
+              <Label htmlFor="new-field-aggregate">{t('aggregateFieldLabel')}</Label>
+              <Select id="new-field-aggregate" {...fieldForm.register('aggregate')} className="mt-1 min-h-9 py-1.5 text-sm">
+                {AGGREGATE_OPTIONS.filter((a) => a === '' || a === 'count' || isNumericType(addFieldType)).map((a) => (
+                  <option key={a || 'none'} value={a}>
+                    {tAggregates(a || 'none')}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            {addFieldType === 'select' && (
+              <div className="min-w-0 sm:col-span-2 lg:col-span-4">
+                <Label htmlFor="new-field-options">{t('optionsPlaceholder')}</Label>
+                <Input
+                  id="new-field-options"
+                  {...fieldForm.register('options')}
+                  placeholder={t('optionsPlaceholder')}
+                  autoComplete="off"
+                  className="mt-1 min-h-9 py-1.5 text-sm"
+                />
+              </div>
+            )}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <label className="flex min-h-9 items-center gap-1.5 text-sm text-muted">
+              <input type="checkbox" {...fieldForm.register('required')} className="h-4 w-4 accent-[var(--color-accent-2)]" />
+              {t('required')}
+            </label>
+            <div className="flex gap-2">
+              <Button type="button" variant="ghost" onClick={() => setShowAddField(false)}>
+                {t('cancel')}
+              </Button>
+              <Button type="submit" variant="accent" className="min-h-9 px-3 py-1.5 text-sm">
+                {t('addFieldSubmit')}
+              </Button>
+            </div>
+          </div>
         </form>
       )}
 
@@ -307,29 +419,68 @@ export default function SectionDetailPage() {
               onSubmit={editFieldForm.handleSubmit((values) =>
                 editField.mutate({ fieldId: field.id, values: { ...values, fieldType: field.fieldType } }),
               )}
-              className="flex flex-wrap items-end gap-2 px-4 py-3"
+              className="px-4 py-3"
             >
-              <Input {...editFieldForm.register('label')} className="w-auto min-h-0 py-1.5 text-sm" />
-              {field.fieldType === 'select' && (
-                <Input
-                  {...editFieldForm.register('options')}
-                  placeholder={t('optionsPlaceholder')}
-                  className="w-auto min-h-0 py-1.5 text-sm"
-                />
-              )}
-              <label className="flex items-center gap-1.5 text-sm text-muted">
-                <input type="checkbox" {...editFieldForm.register('required')} className="accent-[var(--color-accent-2)]" /> {t('required')}
-              </label>
-              <Button type="submit" variant="accent" className="min-h-0 px-3 py-1.5 text-xs" disabled={editField.isPending}>
-                {t('save')}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setEditingFieldId(null)}
-              >
-                {t('cancel')}
-              </Button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="min-w-0">
+                  <Label htmlFor={`edit-field-label-${field.id}`}>{t('labelPlaceholder')}</Label>
+                  <Input
+                    id={`edit-field-label-${field.id}`}
+                    {...editFieldForm.register('label')}
+                    autoComplete="off"
+                    className="mt-1 min-h-9 py-1.5 text-sm"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <Label htmlFor={`edit-field-aggregate-${field.id}`}>{t('aggregateFieldLabel')}</Label>
+                  <Select
+                    id={`edit-field-aggregate-${field.id}`}
+                    {...editFieldForm.register('aggregate')}
+                    className="mt-1 min-h-9 py-1.5 text-sm"
+                  >
+                    {AGGREGATE_OPTIONS.filter((a) => a === '' || a === 'count' || isNumericType(field.fieldType)).map((a) => (
+                      <option key={a || 'none'} value={a}>
+                        {tAggregates(a || 'none')}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                {field.fieldType === 'select' && (
+                  <div className="min-w-0">
+                    <Label htmlFor={`edit-field-options-${field.id}`}>{t('optionsPlaceholder')}</Label>
+                    <Input
+                      id={`edit-field-options-${field.id}`}
+                      {...editFieldForm.register('options')}
+                      placeholder={t('optionsPlaceholder')}
+                      autoComplete="off"
+                      className="mt-1 min-h-9 py-1.5 text-sm"
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <label className="flex min-h-9 items-center gap-1.5 text-sm text-muted">
+                  <input
+                    type="checkbox"
+                    {...editFieldForm.register('required')}
+                    className="h-4 w-4 accent-[var(--color-accent-2)]"
+                  />
+                  {t('required')}
+                </label>
+                <div className="flex gap-2">
+                  <Button type="button" variant="ghost" onClick={() => setEditingFieldId(null)}>
+                    {t('cancel')}
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="accent"
+                    className="min-h-9 px-3 py-1.5 text-sm"
+                    disabled={editField.isPending}
+                  >
+                    {t('save')}
+                  </Button>
+                </div>
+              </div>
             </form>
           ) : (
             <div key={field.id} className="flex items-center gap-3 px-4 py-3">
@@ -421,24 +572,94 @@ export default function SectionDetailPage() {
                           {f.label}
                         </th>
                       ))}
+                      <th className="whitespace-nowrap px-4 py-2.5" />
                     </tr>
                   </thead>
                   <tbody>
-                    {entries?.map((entry) => (
-                      <tr key={entry.id} className="border-b border-rule">
-                        {fields.map((f) => (
-                          <td key={f.id} className="px-4 py-2.5 text-ink">
-                            {String(entry.data[f.key] ?? '')}
+                    {entries?.map((entry) =>
+                      editingEntryId === entry.id ? (
+                        <tr key={entry.id} className="border-b border-rule bg-paper-2">
+                          <td colSpan={fields.length + 1} className="p-3">
+                            <form
+                              onSubmit={editEntryForm.handleSubmit((values) =>
+                                editEntry.mutate({ entryId: entry.id, data: values }),
+                              )}
+                              className="flex flex-wrap items-end gap-3"
+                            >
+                              {fields.map((field) => (
+                                <div key={field.id}>
+                                  <Label>{field.label}</Label>
+                                  <div className="mt-1">
+                                    <FieldInput field={field} register={editEntryForm.register} />
+                                  </div>
+                                </div>
+                              ))}
+                              <Button
+                                type="submit"
+                                variant="accent"
+                                className="min-h-9 px-3 py-1.5 text-sm"
+                                disabled={editEntry.isPending}
+                              >
+                                {t('save')}
+                              </Button>
+                              <Button type="button" variant="ghost" onClick={() => setEditingEntryId(null)}>
+                                {t('cancel')}
+                              </Button>
+                            </form>
                           </td>
-                        ))}
-                      </tr>
-                    ))}
+                        </tr>
+                      ) : (
+                        <tr key={entry.id} className="border-b border-rule">
+                          {fields.map((f) => (
+                            <td key={f.id} className="px-4 py-2.5 text-ink">
+                              {renderEntryValue(f, entry)}
+                            </td>
+                          ))}
+                          <td className="whitespace-nowrap px-4 py-2.5 text-right">
+                            <button
+                              onClick={() => startEditEntry(entry)}
+                              className="text-sm text-muted hover:text-ink"
+                            >
+                              {t('edit')}
+                            </button>
+                            <button
+                              onClick={() => confirmDeleteEntry(entry.id)}
+                              className="ms-3 text-sm text-muted hover:text-accent-2"
+                            >
+                              {t('delete')}
+                            </button>
+                          </td>
+                        </tr>
+                      ),
+                    )}
                   </tbody>
+                  {fields.some((f) => f.config.aggregate) && (
+                    <tfoot>
+                      <tr className="border-t border-rule">
+                        {fields.map((f, i) => {
+                          const value = f.config.aggregate ? computeFieldAggregate(entries ?? [], f) : null;
+                          return (
+                            <td key={f.id} className="px-4 py-2.5 text-muted">
+                              {i === 0 && <span className="me-2 text-xs">{t('totalsRowLabel')}</span>}
+                              {value !== null && (
+                                <span dir="ltr" className="font-outlier text-ink">
+                                  {value.toFixed(2)}
+                                </span>
+                              )}
+                            </td>
+                          );
+                        })}
+                        <td />
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
                 {entries?.length === 0 && (
                   <p className="px-4 py-8 text-center text-sm text-muted">{t('noEntries')}</p>
                 )}
               </Card>
+
+              <SectionOperations section={section} entries={entries ?? []} />
             </>
           )}
         </>

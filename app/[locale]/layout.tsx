@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 import { QueryProvider } from "@/lib/query-provider";
+import { ConfirmDialogProvider } from "@/components/confirm-dialog";
 
 export const metadata: Metadata = {
   title: "Waypoint",
@@ -42,7 +43,9 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-paper text-ink">
         <NextIntlClientProvider messages={messages}>
-          <QueryProvider>{children}</QueryProvider>
+          <QueryProvider>
+            <ConfirmDialogProvider>{children}</ConfirmDialogProvider>
+          </QueryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

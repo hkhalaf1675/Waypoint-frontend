@@ -8,6 +8,7 @@ import type { SectionField } from '../api-types';
 
 interface BaseConfig {
   required?: boolean;
+  aggregate?: 'sum' | 'avg' | 'min' | 'max' | 'count';
 }
 interface TextConfig extends BaseConfig {
   maxLength?: number;

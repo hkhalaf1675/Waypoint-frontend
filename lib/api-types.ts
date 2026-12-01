@@ -22,6 +22,12 @@ export interface SectionField {
   position: number;
 }
 
+export interface SectionOperation {
+  id: string;
+  label: string;
+  expression: string;
+}
+
 export interface Section {
   id: string;
   ownerId: string;
@@ -29,6 +35,7 @@ export interface Section {
   icon: string | null;
   kind: 'todo' | 'calendar' | 'custom' | 'finance';
   position: number;
+  automation: { operations: SectionOperation[] } | null;
   fields?: SectionField[];
 }
 

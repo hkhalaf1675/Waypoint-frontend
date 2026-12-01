@@ -2,6 +2,10 @@
   "common": {
     "somethingWrong": "حدث خطأ ما."
   },
+  "confirmDialog": {
+    "cancel": "إلغاء",
+    "confirm": "حذف"
+  },
   "language": {
     "label": "اللغة",
     "en": "الإنجليزية",
@@ -77,6 +81,7 @@
     "loading": "جارٍ التحميل…",
     "due": "الاستحقاق",
     "remove": "إزالة",
+    "removeConfirm": "إزالة \"{title}\"؟",
     "empty": "لا شيء بعد."
   },
   "calendar": {
@@ -87,7 +92,10 @@
     "placeholder": "عنوان الحدث",
     "add": "إضافة",
     "loading": "جارٍ التحميل…",
-    "empty": "لا شيء هذا الأسبوع."
+    "empty": "لا شيء هذا الأسبوع.",
+    "remove": "حذف",
+    "removeConfirm": "حذف \"{title}\"؟",
+    "removeRecurringConfirm": "حذف \"{title}\"؟ هذا حدث متكرر — سيتم حذف كل تكراراته."
   },
   "sections": {
     "eyebrow": "السجلّ 03",
@@ -122,9 +130,12 @@
     "addField": "+ إضافة حقل",
     "keyPlaceholder": "المفتاح (مثال: side)",
     "labelPlaceholder": "التسمية",
+    "typeLabel": "النوع",
     "optionsPlaceholder": "الخيارات (لنوع الاختيار)، مفصولة بفواصل",
+    "aggregateFieldLabel": "التجميع",
     "required": "مطلوب",
     "add": "إضافة",
+    "addFieldSubmit": "إضافة حقل",
     "noFields": "لا توجد حقول بعد.",
     "edit": "تعديل",
     "moveUp": "نقل الحقل لأعلى",
@@ -134,7 +145,33 @@
     "addFieldFirst": "أضف حقلًا أعلاه قبل إضافة مُدخلات.",
     "addEntry": "إضافة مُدخل",
     "noEntries": "لا توجد مُدخلات بعد.",
-    "loading": "جارٍ التحميل…"
+    "deleteEntryConfirm": "حذف هذا المُدخل؟",
+    "booleanYes": "نعم",
+    "booleanNo": "لا",
+    "loading": "جارٍ التحميل…",
+    "totalsRowLabel": "الإجمالي"
+  },
+  "aggregates": {
+    "none": "بلا",
+    "sum": "المجموع",
+    "avg": "المتوسط",
+    "min": "الأدنى",
+    "max": "الأقصى",
+    "count": "العدد"
+  },
+  "sectionOperations": {
+    "title": "العمليات",
+    "addOperation": "+ إضافة عملية",
+    "labelPlaceholder": "التسمية (مثال: الصافي)",
+    "expressionPlaceholder": "sum(income) - sum(outcome)",
+    "expressionHelp": "ادمج الحقول باستخدام sum وَ avg وَ min وَ max أو count، مثال: sum(income) - sum(outcome).",
+    "deleteConfirm": "حذف عملية \"{label}\"؟",
+    "invalidExpression": "هذه الصيغة غير صالحة: {message}",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "noOperations": "لا توجد عمليات بعد."
   },
   "financeSection": {
     "entries": "المُدخلات",
