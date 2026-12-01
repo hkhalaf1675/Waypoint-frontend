@@ -11,19 +11,15 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
   const router = useRouter();
 
   return (
-    <div
-      role="group"
-      aria-label={t('label')}
-      className={`flex items-center gap-1 font-mono text-[11px] uppercase tracking-wide ${className}`}
-    >
+    <div role="group" aria-label={t('label')} className={`flex items-center gap-1 text-sm ${className}`}>
       {routing.locales.map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => router.replace(pathname, { locale: l })}
           aria-current={l === locale}
-          className={`rounded-sm px-2 py-1 ${
-            l === locale ? 'bg-ink text-paper-raised' : 'text-ink-faint hover:text-ink'
+          className={`rounded-[var(--radius-input)] px-2 py-1 transition-colors duration-[var(--dur-short)] ${
+            l === locale ? 'bg-board text-board-type' : 'text-muted hover:text-ink'
           }`}
         >
           {l.toUpperCase()}

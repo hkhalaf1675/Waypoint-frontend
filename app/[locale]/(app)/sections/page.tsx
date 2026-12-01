@@ -69,7 +69,7 @@ export default function SectionsPage() {
 
   return (
     <div className="max-w-2xl">
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} description={t('description')} />
 
       <form
         onSubmit={(e) => {
@@ -110,9 +110,9 @@ export default function SectionsPage() {
       </form>
 
       {isLoading ? (
-        <p className="mt-6 font-mono text-sm text-ink-faint">{t('loading')}</p>
+        <p className="mt-6 text-sm text-muted">{t('loading')}</p>
       ) : (
-        <Card className="mt-6 divide-y divide-line">
+        <Card className="mt-6 divide-y divide-rule">
           {sections?.map((section) =>
             editingId === section.id ? (
               <form
@@ -126,16 +126,21 @@ export default function SectionsPage() {
                 <Input
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="min-w-0 flex-1 py-1.5 text-sm"
+                  className="min-h-0 min-w-0 flex-1 py-1.5 text-sm"
                   autoFocus
                 />
-                <Button type="submit" variant="accent" className="px-3 py-1.5 text-xs" disabled={renameSection.isPending}>
+                <Button
+                  type="submit"
+                  variant="accent"
+                  className="min-h-0 h-8 px-3 text-xs"
+                  disabled={renameSection.isPending}
+                >
                   {t('save')}
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
-                  className="px-3 py-1.5 text-xs"
+                  className="min-h-0 h-8 px-1 text-xs"
                   onClick={() => setEditingId(null)}
                 >
                   {t('cancel')}
@@ -143,27 +148,29 @@ export default function SectionsPage() {
               </form>
             ) : (
               <div key={section.id} className="flex items-center gap-3 px-4 py-3.5">
-                <Link href={`/sections/${section.id}`} className="flex-1 text-ink hover:text-rust">
+                <Link href={`/sections/${section.id}`} className="flex-1 text-print hover:underline">
                   {section.name}
                 </Link>
-                <button
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="min-h-0 h-8 px-1 text-xs"
                   onClick={() => startEditing(section)}
-                  className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-ink"
                 >
                   {t('rename')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="min-h-0 h-8 px-1 text-xs"
                   onClick={() => confirmDelete(section)}
-                  className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-rust-dark"
                 >
                   {t('delete')}
-                </button>
+                </Button>
               </div>
             ),
           )}
-          {sections?.length === 0 && (
-            <p className="px-4 py-8 text-center text-sm text-ink-soft">{t('empty')}</p>
-          )}
+          {sections?.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted">{t('empty')}</p>}
         </Card>
       )}
     </div>

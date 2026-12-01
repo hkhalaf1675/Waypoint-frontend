@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useAuthActions } from '@/lib/auth/use-session';
 import { ApiError } from '@/lib/api-client';
-import { Button, FieldError, Input, Label } from '@/components/ui';
+import { Button, Card, FieldError, Input, Label } from '@/components/ui';
 
 export default function SignupPage() {
   const t = useTranslations('auth');
@@ -40,11 +40,10 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="bg-ledger-grid bg-grain flex min-h-[calc(100vh-10rem)] items-center justify-center px-6 py-16">
-      <div className="w-full max-w-sm rounded-md border border-line bg-paper-raised p-8">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-rust">{tSignup('eyebrow')}</p>
-        <h1 className="mt-1 font-display text-3xl text-ink">{tSignup('title')}</h1>
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-5">
+    <div className="flex min-h-[calc(100vh-10rem)] items-center justify-center px-6 py-16">
+      <Card className="w-full max-w-sm p-8">
+        <h1 className="font-display text-4xl text-print">{tSignup('title')}</h1>
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
           <div>
             <Label htmlFor="email">{t('email')}</Label>
             <Input id="email" type="email" className="mt-1.5" {...register('email')} />
@@ -60,13 +59,13 @@ export default function SignupPage() {
             {isSubmitting ? tSignup('submitting') : tSignup('submit')}
           </Button>
         </form>
-        <p className="mt-6 text-sm text-ink-soft">
+        <p className="mt-6 text-sm text-muted">
           {tSignup('haveAccount')}{' '}
-          <Link href="/login" className="text-ink underline underline-offset-2 hover:text-rust">
+          <Link href="/login" className="text-print underline underline-offset-2 hover:text-accent-2">
             {tSignup('loginLink')}
           </Link>
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -84,7 +84,7 @@ export function FinanceEntryList({
       return <LtrDate value={new Date(raw as string)} options={{ year: 'numeric', month: '2-digit', day: '2-digit' }} />;
     }
     if ((field.fieldType === 'currency' || field.fieldType === 'number') && raw !== undefined) {
-      return <span dir="ltr">{String(raw)}</span>;
+      return <span dir="ltr" className="font-outlier">{String(raw)}</span>;
     }
     return <span>{String(raw ?? '')}</span>;
   }
@@ -96,23 +96,22 @@ export function FinanceEntryList({
           <form
             key={entry.id}
             onSubmit={editForm.handleSubmit((values) => editEntry.mutate({ entryId: entry.id, data: values }))}
-            className="flex flex-wrap items-end gap-3 rounded-sm border border-line bg-paper-raised p-3"
+            className="flex flex-wrap items-end gap-3 rounded-[var(--radius-input)] bg-paper-3 p-3"
           >
             {fields.map((field) => (
               <div key={field.id}>
-                <Label className="normal-case tracking-normal">{field.label}</Label>
+                <Label>{field.label}</Label>
                 <div className="mt-1">
                   <FieldInput field={field} register={editForm.register} />
                 </div>
               </div>
             ))}
-            <Button type="submit" variant="accent" className="px-3 py-1.5 text-xs" disabled={editEntry.isPending}>
+            <Button type="submit" variant="accent" className="min-h-0 px-3 py-1.5 text-xs" disabled={editEntry.isPending}>
               {tDetail('save')}
             </Button>
             <Button
               type="button"
               variant="ghost"
-              className="px-3 py-1.5 text-xs"
               onClick={() => setEditingEntryId(null)}
             >
               {tDetail('cancel')}
@@ -121,29 +120,21 @@ export function FinanceEntryList({
         ) : (
           <div
             key={entry.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-line bg-paper-raised px-3 py-2.5"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-input)] bg-paper-3 px-3 py-2.5"
           >
             <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
               {fields.map((field) => (
                 <span key={field.id}>
-                  <span className="font-mono text-[11px] uppercase tracking-wide text-ink-faint">
-                    {field.label}:{' '}
-                  </span>
+                  <span className="text-xs text-muted">{field.label}: </span>
                   <span className="text-ink">{renderValue(field, entry)}</span>
                 </span>
               ))}
             </div>
             <div className="flex gap-3">
-              <button
-                onClick={() => startEdit(entry)}
-                className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-ink"
-              >
+              <button onClick={() => startEdit(entry)} className="text-sm text-muted hover:text-ink">
                 {tDetail('edit')}
               </button>
-              <button
-                onClick={() => confirmDeleteEntry(entry.id)}
-                className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-rust-dark"
-              >
+              <button onClick={() => confirmDeleteEntry(entry.id)} className="text-sm text-muted hover:text-accent-2">
                 {tDetail('delete')}
               </button>
             </div>
@@ -153,17 +144,17 @@ export function FinanceEntryList({
 
       <form
         onSubmit={addForm.handleSubmit((values) => addEntry.mutate(values))}
-        className="flex flex-wrap items-end gap-3 rounded-sm border border-dashed border-line-strong bg-paper p-3"
+        className="flex flex-wrap items-end gap-3 rounded-[var(--radius-input)] border border-dashed border-rule-2 bg-paper p-3"
       >
         {fields.map((field) => (
           <div key={field.id}>
-            <Label className="normal-case tracking-normal">{field.label}</Label>
+            <Label>{field.label}</Label>
             <div className="mt-1">
               <FieldInput field={field} register={addForm.register} />
             </div>
           </div>
         ))}
-        <Button type="submit" variant="accent" className="px-3 py-1.5 text-xs" disabled={addEntry.isPending}>
+        <Button type="submit" variant="accent" className="min-h-0 px-3 py-1.5 text-xs" disabled={addEntry.isPending}>
           {t('addEntry')}
         </Button>
       </form>

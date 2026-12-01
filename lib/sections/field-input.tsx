@@ -14,16 +14,16 @@ export function optionsToString(field: SectionField): string {
 export function FieldInput({ field, register }: { field: SectionField; register: UseFormRegister<FieldValues> }) {
   switch (field.fieldType) {
     case 'boolean':
-      return <input type="checkbox" {...register(field.key)} className="h-4 w-4 accent-rust" />;
+      return <input type="checkbox" {...register(field.key)} className="h-4 w-4 accent-[var(--color-accent-2)]" />;
     case 'number':
     case 'currency':
-      return <Input type="number" step="any" {...register(field.key)} className="py-1.5 text-sm" />;
+      return <Input type="number" step="any" {...register(field.key)} className="min-h-0 py-1.5 text-sm font-outlier" />;
     case 'date':
-      return <Input type="date" {...register(field.key)} className="py-1.5 text-sm" />;
+      return <Input type="date" {...register(field.key)} className="min-h-0 py-1.5 text-sm" />;
     case 'select': {
       const options = (field.config.options as string[] | undefined) ?? [];
       return (
-        <Select {...register(field.key)} className="py-1.5 text-sm">
+        <Select {...register(field.key)} className="min-h-0 py-1.5 text-sm">
           <option value="">—</option>
           {options.map((opt) => (
             <option key={opt} value={opt}>
@@ -34,6 +34,6 @@ export function FieldInput({ field, register }: { field: SectionField; register:
       );
     }
     default:
-      return <Input type="text" {...register(field.key)} className="py-1.5 text-sm" />;
+      return <Input type="text" {...register(field.key)} className="min-h-0 py-1.5 text-sm" />;
   }
 }

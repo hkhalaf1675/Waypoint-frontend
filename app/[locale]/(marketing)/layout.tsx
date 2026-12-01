@@ -10,21 +10,21 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="border-b border-line">
-        <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <Link href="/" className="font-display text-xl italic text-ink">
+      <header className="sticky top-[var(--space-md)] z-[var(--z-sticky-nav)] px-[var(--gutter)]">
+        <nav className="container flex items-center justify-between gap-6 rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] px-6 py-3 shadow-[var(--edge-stock),var(--cast-stock)]">
+          <Link href="/" className="font-display text-lg text-print">
             {t('brand')}
           </Link>
-          <div className="flex items-center gap-7 font-mono text-xs uppercase tracking-[0.1em]">
-            <Link href="/pricing" className="text-ink-soft hover:text-ink">
+          <div className="flex items-center gap-6">
+            <Link href="/pricing" className="text-sm text-muted hover:text-print">
               {t('pricing')}
             </Link>
-            <Link href="/login" className="text-ink-soft hover:text-ink">
+            <Link href="/login" className="text-sm text-muted hover:text-print">
               {t('login')}
             </Link>
             <Link
               href="/signup"
-              className="rounded-sm bg-ink px-4 py-2 text-paper-raised normal-case tracking-normal hover:bg-rust"
+              className="rounded-[var(--radius-pill)] bg-board px-4 py-2 text-sm text-board-type transition-transform duration-[var(--dur-short)] hover:-translate-y-px"
             >
               {t('signup')}
             </Link>
@@ -33,8 +33,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         </nav>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-line py-6 text-center font-mono text-xs uppercase tracking-[0.1em] text-ink-faint">
-        {tMarketing('footer')}
+      <footer className="border-t border-rule py-16 text-center">
+        <p className="font-display text-2xl text-ink">{t('brand')}</p>
+        <p className="mt-3 text-sm text-muted">{tMarketing('footer')}</p>
       </footer>
     </div>
   );

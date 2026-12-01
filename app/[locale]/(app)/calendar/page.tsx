@@ -59,7 +59,6 @@ export default function CalendarPage() {
   return (
     <div className="max-w-2xl">
       <PageHeader
-        eyebrow={t('eyebrow')}
         title={t('title')}
         description={
           <LtrDateRange start={weekStart} end={weekEnd} options={{ year: 'numeric', month: '2-digit', day: '2-digit' }} />
@@ -68,17 +67,17 @@ export default function CalendarPage() {
           <div className="flex gap-2">
             <Button
               variant="outline"
-              className="px-3 py-1.5 text-xs"
+              className="min-h-9 px-3 text-sm"
               onClick={() => setWeekStart((d) => new Date(d.getTime() - 7 * 86400000))}
             >
-              <span className="inline-block rtl:-scale-x-100">←</span> {t('prev')}
+              {t('prev')}
             </Button>
             <Button
               variant="outline"
-              className="px-3 py-1.5 text-xs"
+              className="min-h-9 px-3 text-sm"
               onClick={() => setWeekStart((d) => new Date(d.getTime() + 7 * 86400000))}
             >
-              {t('next')} <span className="inline-block rtl:-scale-x-100">→</span>
+              {t('next')}
             </Button>
           </div>
         }
@@ -109,13 +108,13 @@ export default function CalendarPage() {
       </form>
 
       {isLoading ? (
-        <p className="mt-6 font-mono text-sm text-ink-faint">{t('loading')}</p>
+        <p className="mt-6 text-sm text-muted">{t('loading')}</p>
       ) : (
-        <Card className="mt-6 divide-y divide-line">
+        <Card className="mt-6 divide-y divide-rule">
           {sorted.map(({ event, occursAt }) => (
             <div key={`${event.id}-${occursAt}`} className="px-4 py-3.5">
-              <p className="text-ink">{event.title}</p>
-              <p className="font-mono text-xs text-ink-soft">
+              <p className="text-print">{event.title}</p>
+              <p className="font-outlier text-sm text-muted">
                 <LtrDate
                   value={new Date(occursAt)}
                   options={{ year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }}
@@ -124,7 +123,7 @@ export default function CalendarPage() {
             </div>
           ))}
           {sorted.length === 0 && (
-            <p className="px-4 py-8 text-center text-sm text-ink-soft">{t('empty')}</p>
+            <p className="px-4 py-8 text-center text-sm text-muted">{t('empty')}</p>
           )}
         </Card>
       )}

@@ -20,7 +20,7 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-md">
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={user?.email ?? undefined} />
+      <PageHeader title={t('title')} description={user?.email ?? undefined} />
 
       <form
         onSubmit={(e) => {
@@ -41,9 +41,7 @@ export default function ProfilePage() {
         <Button type="submit" variant="accent" disabled={updateProfile.isPending}>
           {t('save')}
         </Button>
-        {updateProfile.isSuccess && (
-          <p className="font-mono text-xs uppercase tracking-wide text-moss">{t('saved')}</p>
-        )}
+        {updateProfile.isSuccess && <p className="text-sm text-success">{t('saved')}</p>}
       </form>
     </div>
   );

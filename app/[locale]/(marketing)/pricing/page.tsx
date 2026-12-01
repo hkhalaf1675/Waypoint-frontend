@@ -1,28 +1,29 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { Badge } from '@/components/ui';
+import { Badge, Card } from '@/components/ui';
 
 export default function PricingPage() {
   const t = useTranslations('marketing.pricing');
 
   return (
-    <div className="mx-auto max-w-xl px-6 py-24">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-rust">{t('eyebrow')}</p>
-      <h1 className="mt-2 font-display text-4xl text-ink">{t('title')}</h1>
+    <div className="container py-[var(--section-gap-s)]">
+      <div className="mx-auto max-w-2xl text-center">
+        <h1 className="font-display text-4xl text-ink sm:text-5xl">{t('title')}</h1>
+      </div>
 
-      <div className="mt-10 rounded-md border border-line bg-paper-raised p-8">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-2xl italic text-ink">{t('planName')}</h2>
-          <Badge>{t('singlePlan')}</Badge>
+      <Card className="mx-auto mt-[var(--space-2xl)] max-w-xl p-10">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-display text-3xl text-print">{t('planName')}</h2>
+          <Badge tone="solid">{t('singlePlan')}</Badge>
         </div>
-        <p className="mt-3 text-ink-soft">{t('description')}</p>
+        <p className="lead mt-4 text-muted">{t('description')}</p>
         <Link
           href="/signup"
-          className="mt-6 inline-block rounded-sm bg-ink px-5 py-2.5 text-sm font-medium text-paper-raised hover:bg-rust"
+          className="mt-8 inline-flex min-h-12 items-center justify-center rounded-[var(--radius-stock)] bg-board px-6 text-sm font-medium text-board-type shadow-[var(--cast-stock)] [text-shadow:0_-0.75px_0_var(--color-ink)] transition-transform duration-[var(--dur-short)] ease-[var(--ease-out)] hover:-translate-y-px hover:shadow-[var(--cast-stock-lift)] active:translate-y-px"
         >
           {t('cta')}
         </Link>
-      </div>
+      </Card>
     </div>
   );
 }

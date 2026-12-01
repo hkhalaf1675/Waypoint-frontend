@@ -49,14 +49,14 @@ export function FinanceEntriesView({
   return (
     <div>
       <div className="mt-10 flex items-center justify-between">
-        <h2 className="font-mono text-xs uppercase tracking-[0.1em] text-ink-soft">{t('entries')}</h2>
+        <h2 className="text-sm text-muted">{t('entries')}</h2>
         <div className="flex gap-1">
           {GRANULARITIES.map((g) => (
             <Button
               key={g}
               type="button"
               variant={granularity === g ? 'primary' : 'outline'}
-              className="px-3 py-1.5 text-xs"
+              className="min-h-0 px-3 py-1.5 text-xs"
               onClick={() => {
                 setGranularity(g);
                 setExpandedKey(null);
@@ -75,7 +75,7 @@ export function FinanceEntriesView({
         <FinanceEntryList sectionId={sectionId} fields={fields} entries={[]} defaultDateIso={todayIso} />
       </div>
 
-      <Card className="mt-3 divide-y divide-line">
+      <Card className="mt-3 divide-y divide-rule">
         {groups.map((group) => {
           const isExpanded = expandedKey === group.key;
           return (
@@ -83,7 +83,7 @@ export function FinanceEntriesView({
               <button
                 type="button"
                 onClick={() => setExpandedKey(isExpanded ? null : group.key)}
-                className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-paper"
+                className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-paper-2"
               >
                 <span className="text-ink">
                   <LtrDate value={group.date} options={dateOptionsFor(granularity)} />
@@ -92,25 +92,25 @@ export function FinanceEntriesView({
                   {hasFlow ? (
                     <>
                       <Badge tone="success">
-                        {t('totalIncome')} <span dir="ltr">{group.totals.income.toFixed(2)}</span>
+                        {t('totalIncome')} <span dir="ltr" className="font-outlier">{group.totals.income.toFixed(2)}</span>
                       </Badge>
                       <Badge tone="warning">
-                        {t('totalOutcome')} <span dir="ltr">{group.totals.outcome.toFixed(2)}</span>
+                        {t('totalOutcome')} <span dir="ltr" className="font-outlier">{group.totals.outcome.toFixed(2)}</span>
                       </Badge>
                       <Badge tone="neutral">
-                        {t('totalNet')} <span dir="ltr">{group.totals.net.toFixed(2)}</span>
+                        {t('totalNet')} <span dir="ltr" className="font-outlier">{group.totals.net.toFixed(2)}</span>
                       </Badge>
                     </>
                   ) : (
                     <Badge tone="success">
-                      <span dir="ltr">{group.totals.income.toFixed(2)}</span>
+                      <span dir="ltr" className="font-outlier">{group.totals.income.toFixed(2)}</span>
                     </Badge>
                   )}
-                  <span className="font-mono text-xs text-ink-faint">{isExpanded ? '▲' : '▼'}</span>
+                  <span className="text-xs text-muted">{isExpanded ? '▲' : '▼'}</span>
                 </span>
               </button>
               {isExpanded && (
-                <div className="border-t border-line bg-paper px-4 py-4">
+                <div className="border-t border-rule bg-paper-2 px-4 py-4">
                   <FinanceEntryList
                     sectionId={sectionId}
                     fields={fields}
@@ -122,7 +122,7 @@ export function FinanceEntriesView({
             </div>
           );
         })}
-        {groups.length === 0 && <p className="px-4 py-8 text-center text-sm text-ink-soft">{t('noEntries')}</p>}
+        {groups.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted">{t('noEntries')}</p>}
       </Card>
     </div>
   );

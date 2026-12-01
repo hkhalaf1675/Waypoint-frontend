@@ -33,7 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [isLoading, user, router]);
 
   if (isLoading || !user) {
-    return <div className="p-8 font-mono text-sm text-ink-faint">{t('loading')}</div>;
+    return <div className="p-8 text-sm text-muted">{t('loading')}</div>;
   }
 
   return (
@@ -44,8 +44,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     // -- the sidebar looked full-height on the Section detail page only because that
     // page's own content happened to be tall enough to cover the viewport anyway.
     <div className="flex h-screen">
-      <aside className="flex w-60 flex-col border-r rtl:border-r-0 rtl:border-l border-line bg-paper-raised px-5 py-6">
-        <Link href="/todos" className="font-display text-xl italic text-ink">
+      <aside className="flex w-60 flex-col border-r rtl:border-r-0 rtl:border-l border-rule bg-paper-2 px-5 py-6">
+        <Link href="/todos" className="font-display text-xl text-ink">
           {t('brand')}
         </Link>
         <nav className="mt-8 flex flex-col gap-1">
@@ -55,13 +55,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group flex items-center gap-3 rounded-sm px-3 py-2 text-sm ${
-                  active ? 'bg-ink text-paper-raised' : 'text-ink-soft hover:bg-paper'
+                className={`group flex items-center gap-3 rounded-[var(--radius-input)] px-3 py-2 text-sm transition-colors duration-[var(--dur-short)] ${
+                  active ? 'bg-board text-board-type' : 'text-muted hover:bg-paper-3 hover:text-ink'
                 }`}
               >
-                <span
-                  className={`font-mono text-[11px] ${active ? 'text-rust' : 'text-ink-faint group-hover:text-rust'}`}
-                >
+                <span className={`font-outlier text-xs ${active ? 'text-board-type' : 'text-muted group-hover:text-ink'}`}>
                   {item.num}
                 </span>
                 {t(item.key)}
@@ -69,17 +67,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto space-y-3 border-t border-line pt-4">
+        <div className="mt-auto space-y-3 border-t border-rule pt-4">
           <LanguageSwitcher />
           <Link
             href="/settings/profile"
-            className="block rounded-sm px-3 py-2 text-sm text-ink-soft hover:bg-paper"
+            className="block rounded-[var(--radius-input)] px-3 py-2 text-sm text-muted hover:bg-paper-3 hover:text-ink"
           >
             {t('profile')}
           </Link>
           <button
             onClick={() => logout().then(() => router.push('/login'))}
-            className="w-full rounded-sm px-3 py-2 text-left text-sm text-ink-soft hover:bg-paper hover:text-rust-dark"
+            className="w-full rounded-[var(--radius-input)] px-3 py-2 text-left text-sm text-muted hover:bg-paper-3 hover:text-accent-2"
           >
             {t('logout')}
           </button>

@@ -31,10 +31,10 @@ export default function BillingPage() {
 
   return (
     <div className="max-w-md">
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} />
+      <PageHeader title={t('title')} />
 
       {isLoading ? (
-        <p className="mt-6 font-mono text-sm text-ink-faint">{t('loading')}</p>
+        <p className="mt-6 text-sm text-muted">{t('loading')}</p>
       ) : subscription ? (
         <Card className="mt-6 p-6">
           <div className="flex items-center justify-between">
@@ -44,7 +44,7 @@ export default function BillingPage() {
             </Badge>
           </div>
           {subscription.currentPeriodEnd && (
-            <p className="mt-2 font-mono text-xs text-ink-soft">
+            <p className="mt-2 font-outlier text-xs text-muted">
               {t('renews')}{' '}
               <LtrDate
                 value={new Date(subscription.currentPeriodEnd)}
@@ -58,7 +58,7 @@ export default function BillingPage() {
         </Card>
       ) : (
         <Card className="mt-6 p-6">
-          <p className="text-ink-soft">{t('noSubscription')}</p>
+          <p className="text-muted">{t('noSubscription')}</p>
           <Button
             variant="accent"
             className="mt-5"

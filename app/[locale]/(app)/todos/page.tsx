@@ -45,7 +45,7 @@ export default function TodosPage() {
 
   return (
     <div className="max-w-2xl">
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} />
+      <PageHeader title={t('title')} />
 
       <form
         onSubmit={(e) => {
@@ -66,29 +66,29 @@ export default function TodosPage() {
           onChange={(e) => setDueAt(e.target.value)}
           className="w-56 shrink-0"
         />
-        <Button type="submit" variant="accent" disabled={createTodo.isPending}>
+        <Button type="submit" variant="primary" disabled={createTodo.isPending}>
           {t('add')}
         </Button>
       </form>
 
       {isLoading ? (
-        <p className="mt-6 font-mono text-sm text-ink-faint">{t('loading')}</p>
+        <p className="mt-6 text-sm text-muted">{t('loading')}</p>
       ) : (
-        <Card className="mt-6 divide-y divide-line">
+        <Card className="mt-6 divide-y divide-rule">
           {todos?.map((todo) => (
             <div key={todo.id} className="flex items-center gap-3 px-4 py-3.5">
               <input
                 type="checkbox"
                 checked={todo.done}
                 onChange={(e) => toggleDone.mutate({ id: todo.id, done: e.target.checked })}
-                className="h-4 w-4 accent-rust"
+                className="h-4 w-4 accent-[var(--color-accent)]"
               />
               <div className="flex-1">
-                <p className={todo.done ? 'text-ink-faint line-through' : 'text-ink'}>
+                <p className={todo.done ? 'text-muted line-through' : 'text-print'}>
                   {todo.title}
                 </p>
                 {todo.dueAt && (
-                  <p className="font-mono text-xs text-ink-soft">
+                  <p className="font-outlier text-xs text-muted">
                     {t('due')}{' '}
                     <LtrDate
                       value={new Date(todo.dueAt)}
@@ -97,16 +97,13 @@ export default function TodosPage() {
                   </p>
                 )}
               </div>
-              <button
-                onClick={() => removeTodo.mutate(todo.id)}
-                className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-rust-dark"
-              >
+              <Button type="button" variant="destructive" onClick={() => removeTodo.mutate(todo.id)}>
                 {t('remove')}
-              </button>
+              </Button>
             </div>
           ))}
           {todos?.length === 0 && (
-            <p className="px-4 py-8 text-center text-sm text-ink-soft">{t('empty')}</p>
+            <p className="px-4 py-8 text-center text-sm text-muted">{t('empty')}</p>
           )}
         </Card>
       )}

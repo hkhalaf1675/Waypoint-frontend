@@ -202,7 +202,7 @@ export default function SectionDetailPage() {
     onError: (err) => setEntryError(err instanceof ApiError ? err.message : tCommon('somethingWrong')),
   });
 
-  if (!section) return <p className="font-mono text-sm text-ink-faint">{t('loading')}</p>;
+  if (!section) return <p className="text-sm text-muted">{t('loading')}</p>;
 
   return (
     <div className="max-w-4xl">
@@ -212,7 +212,7 @@ export default function SectionDetailPage() {
             e.preventDefault();
             if (sectionName.trim()) renameSection.mutate(sectionName);
           }}
-          className="flex items-end gap-2 border-b border-line pb-6"
+          className="flex items-end gap-2 border-b border-rule pb-6"
         >
           <div className="flex-1">
             <Label htmlFor="section-name">{t('sectionNameLabel')}</Label>
@@ -233,13 +233,12 @@ export default function SectionDetailPage() {
         </form>
       ) : (
         <PageHeader
-          eyebrow={t('eyebrow')}
           title={section.name}
           action={
             <div className="flex gap-2">
               <Button
                 variant="outline"
-                className="px-3 py-1.5 text-xs"
+                className="min-h-0 px-3 py-1.5 text-xs"
                 onClick={() => {
                   setEditingSection(true);
                   setSectionName(section.name);
@@ -248,8 +247,7 @@ export default function SectionDetailPage() {
                 {t('rename')}
               </Button>
               <Button
-                variant="outline"
-                className="border-rust-soft px-3 py-1.5 text-xs text-rust-dark hover:border-rust-dark"
+                variant="destructive"
                 onClick={() => {
                   if (window.confirm(t('deleteSectionConfirm', { name: section.name }))) {
                     deleteSection.mutate();
@@ -264,10 +262,10 @@ export default function SectionDetailPage() {
       )}
 
       <div className="mt-8 flex items-center justify-between">
-        <h2 className="font-mono text-xs uppercase tracking-[0.1em] text-ink-soft">{t('fields')}</h2>
+        <h2 className="text-sm text-muted">{t('fields')}</h2>
         <button
           onClick={() => setShowAddField((v) => !v)}
-          className="font-mono text-xs uppercase tracking-wide text-rust hover:text-rust-dark"
+          className="text-sm text-accent-2 underline-offset-4 hover:underline"
         >
           {showAddField ? t('cancel') : t('addField')}
         </button>
@@ -276,11 +274,11 @@ export default function SectionDetailPage() {
       {showAddField && (
         <form
           onSubmit={fieldForm.handleSubmit((values) => addField.mutate(values))}
-          className="mt-3 flex flex-wrap items-end gap-2 rounded-md border border-line bg-paper-raised p-4"
+          className="mt-3 flex flex-wrap items-end gap-2 rounded-[var(--radius-input)] bg-paper-2 p-4"
         >
-          <Input {...fieldForm.register('key')} placeholder={t('keyPlaceholder')} className="w-auto py-1.5 text-sm" />
-          <Input {...fieldForm.register('label')} placeholder={t('labelPlaceholder')} className="w-auto py-1.5 text-sm" />
-          <Select {...fieldForm.register('fieldType')} className="w-auto py-1.5 text-sm">
+          <Input {...fieldForm.register('key')} placeholder={t('keyPlaceholder')} className="w-auto min-h-0 py-1.5 text-sm" />
+          <Input {...fieldForm.register('label')} placeholder={t('labelPlaceholder')} className="w-auto min-h-0 py-1.5 text-sm" />
+          <Select {...fieldForm.register('fieldType')} className="w-auto min-h-0 py-1.5 text-sm">
             {FIELD_TYPES.map((ft) => (
               <option key={ft} value={ft}>
                 {tFieldTypes(ft)}
@@ -290,18 +288,18 @@ export default function SectionDetailPage() {
           <Input
             {...fieldForm.register('options')}
             placeholder={t('optionsPlaceholder')}
-            className="w-auto py-1.5 text-sm"
+            className="w-auto min-h-0 py-1.5 text-sm"
           />
-          <label className="flex items-center gap-1.5 text-sm text-ink-soft">
-            <input type="checkbox" {...fieldForm.register('required')} className="accent-rust" /> {t('required')}
+          <label className="flex items-center gap-1.5 text-sm text-muted">
+            <input type="checkbox" {...fieldForm.register('required')} className="accent-[var(--color-accent-2)]" /> {t('required')}
           </label>
-          <Button type="submit" variant="accent" className="px-3 py-1.5 text-xs">
+          <Button type="submit" variant="accent" className="min-h-0 px-3 py-1.5 text-xs">
             {t('add')}
           </Button>
         </form>
       )}
 
-      <Card className="mt-3 divide-y divide-line">
+      <Card className="mt-3 divide-y divide-rule">
         {fields.map((field, index) =>
           editingFieldId === field.id ? (
             <form
@@ -311,24 +309,23 @@ export default function SectionDetailPage() {
               )}
               className="flex flex-wrap items-end gap-2 px-4 py-3"
             >
-              <Input {...editFieldForm.register('label')} className="w-auto py-1.5 text-sm" />
+              <Input {...editFieldForm.register('label')} className="w-auto min-h-0 py-1.5 text-sm" />
               {field.fieldType === 'select' && (
                 <Input
                   {...editFieldForm.register('options')}
                   placeholder={t('optionsPlaceholder')}
-                  className="w-auto py-1.5 text-sm"
+                  className="w-auto min-h-0 py-1.5 text-sm"
                 />
               )}
-              <label className="flex items-center gap-1.5 text-sm text-ink-soft">
-                <input type="checkbox" {...editFieldForm.register('required')} className="accent-rust" /> {t('required')}
+              <label className="flex items-center gap-1.5 text-sm text-muted">
+                <input type="checkbox" {...editFieldForm.register('required')} className="accent-[var(--color-accent-2)]" /> {t('required')}
               </label>
-              <Button type="submit" variant="accent" className="px-3 py-1.5 text-xs" disabled={editField.isPending}>
+              <Button type="submit" variant="accent" className="min-h-0 px-3 py-1.5 text-xs" disabled={editField.isPending}>
                 {t('save')}
               </Button>
               <Button
                 type="button"
                 variant="ghost"
-                className="px-3 py-1.5 text-xs"
                 onClick={() => setEditingFieldId(null)}
               >
                 {t('cancel')}
@@ -342,7 +339,7 @@ export default function SectionDetailPage() {
                   disabled={index === 0 || reorderFields.isPending}
                   onClick={() => moveField(index, -1)}
                   aria-label={t('moveUp')}
-                  className="leading-none text-ink-faint hover:text-ink disabled:opacity-25"
+                  className="leading-none text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-55"
                 >
                   ▲
                 </button>
@@ -351,23 +348,23 @@ export default function SectionDetailPage() {
                   disabled={index === fields.length - 1 || reorderFields.isPending}
                   onClick={() => moveField(index, 1)}
                   aria-label={t('moveDown')}
-                  className="leading-none text-ink-faint hover:text-ink disabled:opacity-25"
+                  className="leading-none text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-55"
                 >
                   ▼
                 </button>
               </div>
               <div className="flex-1">
                 <p className="text-ink">
-                  {field.label} <span className="font-mono text-xs text-ink-faint">{field.key}</span>
+                  {field.label} <span className="font-outlier text-xs text-muted">{field.key}</span>
                 </p>
-                <p className="font-mono text-xs text-ink-soft">
+                <p className="text-xs text-muted">
                   {tFieldTypes(field.fieldType)}
                   {field.config.required ? ` · ${t('required')}` : ''}
                 </p>
               </div>
               <button
                 onClick={() => startEditField(field)}
-                className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-ink"
+                className="text-sm text-muted hover:text-ink"
               >
                 {t('edit')}
               </button>
@@ -376,7 +373,7 @@ export default function SectionDetailPage() {
               ) : (
                 <button
                   onClick={() => confirmDeleteField(field)}
-                  className="font-mono text-xs uppercase tracking-wide text-ink-faint hover:text-rust-dark"
+                  className="text-sm text-muted hover:text-accent-2"
                 >
                   {t('delete')}
                 </button>
@@ -384,32 +381,32 @@ export default function SectionDetailPage() {
             </div>
           ),
         )}
-        {fields.length === 0 && <p className="px-4 py-6 text-center text-sm text-ink-soft">{t('noFields')}</p>}
+        {fields.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted">{t('noFields')}</p>}
       </Card>
 
       {isFinance ? (
         <FinanceEntriesView sectionId={sectionId} fields={fields} entries={entries ?? []} />
       ) : (
         <>
-          <h2 className="mt-10 font-mono text-xs uppercase tracking-[0.1em] text-ink-soft">{t('entries')}</h2>
+          <h2 className="mt-10 text-sm text-muted">{t('entries')}</h2>
 
           {fields.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-soft">{t('addFieldFirst')}</p>
+            <p className="mt-2 text-sm text-muted">{t('addFieldFirst')}</p>
           ) : (
             <>
               <form
                 onSubmit={entryForm.handleSubmit((values) => addEntry.mutate(values))}
-                className="mt-3 flex flex-wrap items-end gap-3 rounded-md border border-line bg-paper-raised p-4"
+                className="mt-3 flex flex-wrap items-end gap-3 rounded-[var(--radius-input)] bg-paper-2 p-4"
               >
                 {fields.map((field) => (
                   <div key={field.id}>
-                    <Label className="normal-case tracking-normal">{field.label}</Label>
+                    <Label>{field.label}</Label>
                     <div className="mt-1">
                       <FieldInput field={field} register={entryForm.register} />
                     </div>
                   </div>
                 ))}
-                <Button type="submit" variant="accent" className="px-3 py-1.5 text-xs">
+                <Button type="submit" variant="accent" className="min-h-0 px-3 py-1.5 text-xs">
                   {t('addEntry')}
                 </Button>
               </form>
@@ -418,12 +415,9 @@ export default function SectionDetailPage() {
               <Card className="mt-4 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-line text-left">
+                    <tr className="border-b border-rule text-left">
                       {fields.map((f) => (
-                        <th
-                          key={f.id}
-                          className="px-4 py-2.5 font-mono text-[11px] uppercase tracking-wide text-ink-soft"
-                        >
+                        <th key={f.id} className="whitespace-nowrap px-4 py-2.5 text-sm text-muted">
                           {f.label}
                         </th>
                       ))}
@@ -431,7 +425,7 @@ export default function SectionDetailPage() {
                   </thead>
                   <tbody>
                     {entries?.map((entry) => (
-                      <tr key={entry.id} className="border-b border-line">
+                      <tr key={entry.id} className="border-b border-rule">
                         {fields.map((f) => (
                           <td key={f.id} className="px-4 py-2.5 text-ink">
                             {String(entry.data[f.key] ?? '')}
@@ -442,7 +436,7 @@ export default function SectionDetailPage() {
                   </tbody>
                 </table>
                 {entries?.length === 0 && (
-                  <p className="px-4 py-8 text-center text-sm text-ink-soft">{t('noEntries')}</p>
+                  <p className="px-4 py-8 text-center text-sm text-muted">{t('noEntries')}</p>
                 )}
               </Card>
             </>
