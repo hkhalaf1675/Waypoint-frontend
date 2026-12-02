@@ -149,7 +149,18 @@
     "booleanYes": "نعم",
     "booleanNo": "لا",
     "loading": "جارٍ التحميل…",
-    "totalsRowLabel": "الإجمالي"
+    "totalsRowLabel": "الإجمالي",
+    "groupByDateLabel": "تجميع المُدخلات حسب هذا التاريخ",
+    "groupByDateTaken": "— يتم التجميع بالفعل حسب \"{label}\"",
+    "entryCount": "{count, plural, zero {لا مُدخلات} one {مُدخل واحد} two {مُدخلان} few {# مُدخلات} many {# مُدخلًا} other {# مُدخل}}"
+  },
+  "dateFilter": {
+    "all": "الكل",
+    "week": "هذا الأسبوع",
+    "month": "هذا الشهر",
+    "year": "هذا العام",
+    "custom": "مخصص",
+    "to": "إلى"
   },
   "aggregates": {
     "none": "بلا",

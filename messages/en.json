@@ -149,7 +149,18 @@
     "booleanYes": "Yes",
     "booleanNo": "No",
     "loading": "Loading…",
-    "totalsRowLabel": "Total"
+    "totalsRowLabel": "Total",
+    "groupByDateLabel": "Group entries by this date",
+    "groupByDateTaken": "— already grouping by \"{label}\"",
+    "entryCount": "{count, plural, one {# entry} other {# entries}}"
+  },
+  "dateFilter": {
+    "all": "All",
+    "week": "This week",
+    "month": "This month",
+    "year": "This year",
+    "custom": "Custom",
+    "to": "to"
   },
   "aggregates": {
     "none": "None",

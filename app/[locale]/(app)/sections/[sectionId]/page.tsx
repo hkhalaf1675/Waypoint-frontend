@@ -14,9 +14,11 @@ import { useSectionSchema } from '@/lib/sections/use-section-schema';
 import { FieldInput, optionsToString } from '@/lib/sections/field-input';
 import { FINANCE_RESERVED_KEYS } from '@/lib/sections/finance';
 import { FIELD_AGGREGATES, computeFieldAggregate, type FieldAggregate } from '@/lib/sections/aggregate';
+import { DATE_FILTER_PRESETS, filterEntriesByDate, type DateFilter, type DateFilterPreset } from '@/lib/sections/date-filter';
 import { Badge, Button, Card, FieldError, Input, Label, PageHeader, Select } from '@/components/ui';
 import { LtrDate } from '@/components/ltr-date';
 import { FinanceEntriesView } from '@/components/sections/finance-entries-view';
+import { DateGroupedEntriesView } from '@/components/sections/date-grouped-entries-view';
 import { SectionOperations } from '@/components/sections/section-operations';
 import { useConfirm } from '@/components/confirm-dialog';
 
@@ -34,6 +36,7 @@ const addFieldSchema = z.object({
   required: z.boolean(),
   options: z.string().optional(), // comma-separated, only used for "select"
   aggregate: z.enum(AGGREGATE_OPTIONS).optional(),
+  groupByDate: z.boolean(),
 });
 type AddFieldForm = z.infer<typeof addFieldSchema>;
 
@@ -45,6 +48,7 @@ const editFieldSchema = z.object({
   required: z.boolean(),
   options: z.string().optional(),
   aggregate: z.enum(AGGREGATE_OPTIONS).optional(),
+  groupByDate: z.boolean(),
 });
 type EditFieldForm = z.infer<typeof editFieldSchema>;
 
@@ -52,6 +56,7 @@ export default function SectionDetailPage() {
   const t = useTranslations('sectionDetail');
   const tFieldTypes = useTranslations('fieldTypes');
   const tAggregates = useTranslations('aggregates');
+  const tDateFilter = useTranslations('dateFilter');
   const tCommon = useTranslations('common');
   const confirm = useConfirm();
   const { sectionId } = useParams<{ sectionId: string }>();
@@ -63,6 +68,7 @@ export default function SectionDetailPage() {
   const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
   const [editingSection, setEditingSection] = useState(false);
   const [sectionName, setSectionName] = useState('');
+  const [dateFilter, setDateFilter] = useState<DateFilter>({ preset: 'all' });
 
   const { data: section } = useQuery<Section>({
     queryKey: ['sections', sectionId],
@@ -77,13 +83,15 @@ export default function SectionDetailPage() {
 
   const fields = section?.fields ?? [];
   const isFinance = section?.kind === 'finance';
+  const groupField = !isFinance ? fields.find((f) => f.config.groupByDate === true) : undefined;
+  const filteredEntries = groupField ? filterEntriesByDate(entries ?? [], groupField.key, dateFilter) : (entries ?? []);
   const entrySchema = useSectionSchema(fields);
   const entryForm = useForm({ resolver: zodResolver(entrySchema) });
   const editEntryForm = useForm({ resolver: zodResolver(entrySchema) });
 
   const fieldForm = useForm<AddFieldForm>({
     resolver: zodResolver(addFieldSchema),
-    defaultValues: { key: '', label: '', fieldType: 'text', required: false, options: '', aggregate: '' },
+    defaultValues: { key: '', label: '', fieldType: 'text', required: false, options: '', aggregate: '', groupByDate: false },
   });
   const addFieldType = fieldForm.watch('fieldType');
 
@@ -125,6 +133,7 @@ export default function SectionDetailPage() {
               ? { options: values.options?.split(',').map((s) => s.trim()).filter(Boolean) }
               : {}),
             ...(values.aggregate ? { aggregate: values.aggregate } : {}),
+            ...(values.fieldType === 'date' ? { groupByDate: values.groupByDate } : {}),
           },
         },
       }),
@@ -147,6 +156,7 @@ export default function SectionDetailPage() {
               ? { options: values.options?.split(',').map((s) => s.trim()).filter(Boolean) }
               : {}),
             ...(values.aggregate ? { aggregate: values.aggregate } : {}),
+            ...(values.fieldType === 'date' ? { groupByDate: values.groupByDate } : {}),
           },
         },
       }),
@@ -195,6 +205,7 @@ export default function SectionDetailPage() {
       required: Boolean(field.config.required),
       options: optionsToString(field),
       aggregate: (field.config.aggregate as FieldAggregate | undefined) ?? '',
+      groupByDate: Boolean(field.config.groupByDate),
     });
   }
 
@@ -395,10 +406,24 @@ export default function SectionDetailPage() {
             )}
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <label className="flex min-h-9 items-center gap-1.5 text-sm text-muted">
-              <input type="checkbox" {...fieldForm.register('required')} className="h-4 w-4 accent-[var(--color-accent-2)]" />
-              {t('required')}
-            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex min-h-9 items-center gap-1.5 text-sm text-muted">
+                <input type="checkbox" {...fieldForm.register('required')} className="h-4 w-4 accent-[var(--color-accent-2)]" />
+                {t('required')}
+              </label>
+              {addFieldType === 'date' && (
+                <label className="flex min-h-9 items-center gap-1.5 text-sm text-muted">
+                  <input
+                    type="checkbox"
+                    {...fieldForm.register('groupByDate')}
+                    disabled={!!groupField}
+                    className="h-4 w-4 accent-[var(--color-accent-2)] disabled:cursor-not-allowed disabled:opacity-55"
+                  />
+                  {t('groupByDateLabel')}
+                  {groupField && <span className="text-xs">{t('groupByDateTaken', { label: groupField.label })}</span>}
+                </label>
+              )}
+            </div>
             <div className="flex gap-2">
               <Button type="button" variant="ghost" onClick={() => setShowAddField(false)}>
                 {t('cancel')}
@@ -459,14 +484,30 @@ export default function SectionDetailPage() {
                 )}
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <label className="flex min-h-9 items-center gap-1.5 text-sm text-muted">
-                  <input
-                    type="checkbox"
-                    {...editFieldForm.register('required')}
-                    className="h-4 w-4 accent-[var(--color-accent-2)]"
-                  />
-                  {t('required')}
-                </label>
+                <div className="flex flex-wrap items-center gap-4">
+                  <label className="flex min-h-9 items-center gap-1.5 text-sm text-muted">
+                    <input
+                      type="checkbox"
+                      {...editFieldForm.register('required')}
+                      className="h-4 w-4 accent-[var(--color-accent-2)]"
+                    />
+                    {t('required')}
+                  </label>
+                  {field.fieldType === 'date' && (
+                    <label className="flex min-h-9 items-center gap-1.5 text-sm text-muted">
+                      <input
+                        type="checkbox"
+                        {...editFieldForm.register('groupByDate')}
+                        disabled={!!groupField && groupField.id !== field.id}
+                        className="h-4 w-4 accent-[var(--color-accent-2)] disabled:cursor-not-allowed disabled:opacity-55"
+                      />
+                      {t('groupByDateLabel')}
+                      {groupField && groupField.id !== field.id && (
+                        <span className="text-xs">{t('groupByDateTaken', { label: groupField.label })}</span>
+                      )}
+                    </label>
+                  )}
+                </div>
                 <div className="flex gap-2">
                   <Button type="button" variant="ghost" onClick={() => setEditingFieldId(null)}>
                     {t('cancel')}
@@ -563,103 +604,169 @@ export default function SectionDetailPage() {
               </form>
               <FieldError>{entryError}</FieldError>
 
-              <Card className="mt-4 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-rule text-left">
-                      {fields.map((f) => (
-                        <th key={f.id} className="whitespace-nowrap px-4 py-2.5 text-sm text-muted">
-                          {f.label}
-                        </th>
-                      ))}
-                      <th className="whitespace-nowrap px-4 py-2.5" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {entries?.map((entry) =>
-                      editingEntryId === entry.id ? (
-                        <tr key={entry.id} className="border-b border-rule bg-paper-2">
-                          <td colSpan={fields.length + 1} className="p-3">
-                            <form
-                              onSubmit={editEntryForm.handleSubmit((values) =>
-                                editEntry.mutate({ entryId: entry.id, data: values }),
-                              )}
-                              className="flex flex-wrap items-end gap-3"
-                            >
-                              {fields.map((field) => (
-                                <div key={field.id}>
-                                  <Label>{field.label}</Label>
-                                  <div className="mt-1">
-                                    <FieldInput field={field} register={editEntryForm.register} />
-                                  </div>
-                                </div>
-                              ))}
-                              <Button
-                                type="submit"
-                                variant="accent"
-                                className="min-h-9 px-3 py-1.5 text-sm"
-                                disabled={editEntry.isPending}
-                              >
-                                {t('save')}
-                              </Button>
-                              <Button type="button" variant="ghost" onClick={() => setEditingEntryId(null)}>
-                                {t('cancel')}
-                              </Button>
-                            </form>
-                          </td>
-                        </tr>
-                      ) : (
-                        <tr key={entry.id} className="border-b border-rule">
-                          {fields.map((f) => (
-                            <td key={f.id} className="px-4 py-2.5 text-ink">
-                              {renderEntryValue(f, entry)}
-                            </td>
-                          ))}
-                          <td className="whitespace-nowrap px-4 py-2.5 text-right">
-                            <button
-                              onClick={() => startEditEntry(entry)}
-                              className="text-sm text-muted hover:text-ink"
-                            >
-                              {t('edit')}
-                            </button>
-                            <button
-                              onClick={() => confirmDeleteEntry(entry.id)}
-                              className="ms-3 text-sm text-muted hover:text-accent-2"
-                            >
-                              {t('delete')}
-                            </button>
-                          </td>
-                        </tr>
-                      ),
-                    )}
-                  </tbody>
-                  {fields.some((f) => f.config.aggregate) && (
-                    <tfoot>
-                      <tr className="border-t border-rule">
-                        {fields.map((f, i) => {
-                          const value = f.config.aggregate ? computeFieldAggregate(entries ?? [], f) : null;
-                          return (
-                            <td key={f.id} className="px-4 py-2.5 text-muted">
-                              {i === 0 && <span className="me-2 text-xs">{t('totalsRowLabel')}</span>}
-                              {value !== null && (
-                                <span dir="ltr" className="font-outlier text-ink">
-                                  {value.toFixed(2)}
-                                </span>
-                              )}
-                            </td>
-                          );
-                        })}
-                        <td />
-                      </tr>
-                    </tfoot>
+              {groupField && (
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  {DATE_FILTER_PRESETS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setDateFilter((f) => ({ preset, from: f.from, to: f.to }))}
+                      className={`rounded-[var(--radius-pill)] px-3 py-1.5 text-sm transition-colors duration-[var(--dur-short)] ${
+                        dateFilter.preset === preset ? 'bg-board text-board-type' : 'bg-paper-2 text-muted hover:text-ink'
+                      }`}
+                    >
+                      {tDateFilter(preset)}
+                    </button>
+                  ))}
+                  {dateFilter.preset === 'custom' && (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="date"
+                        value={dateFilter.from ?? ''}
+                        onChange={(e) => setDateFilter((f) => ({ ...f, preset: 'custom', from: e.target.value }))}
+                        className="min-h-9 py-1.5 text-sm"
+                      />
+                      <span className="text-sm text-muted">{tDateFilter('to')}</span>
+                      <Input
+                        type="date"
+                        value={dateFilter.to ?? ''}
+                        onChange={(e) => setDateFilter((f) => ({ ...f, preset: 'custom', to: e.target.value }))}
+                        className="min-h-9 py-1.5 text-sm"
+                      />
+                    </div>
                   )}
-                </table>
-                {entries?.length === 0 && (
-                  <p className="px-4 py-8 text-center text-sm text-muted">{t('noEntries')}</p>
-                )}
-              </Card>
+                </div>
+              )}
 
-              <SectionOperations section={section} entries={entries ?? []} />
+              {groupField ? (
+                <div className="mt-3">
+                  <DateGroupedEntriesView
+                    sectionId={sectionId}
+                    fields={fields}
+                    entries={filteredEntries}
+                    dateFieldKey={groupField.key}
+                  />
+                </div>
+              ) : (
+                <Card className="mt-4 overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-rule text-left">
+                        {fields.map((f) => (
+                          <th key={f.id} className="whitespace-nowrap px-4 py-2.5 text-sm text-muted">
+                            {f.label}
+                          </th>
+                        ))}
+                        <th className="whitespace-nowrap px-4 py-2.5" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {entries?.map((entry) =>
+                        editingEntryId === entry.id ? (
+                          <tr key={entry.id} className="border-b border-rule bg-paper-2">
+                            <td colSpan={fields.length + 1} className="p-3">
+                              <form
+                                onSubmit={editEntryForm.handleSubmit((values) =>
+                                  editEntry.mutate({ entryId: entry.id, data: values }),
+                                )}
+                                className="flex flex-wrap items-end gap-3"
+                              >
+                                {fields.map((field) => (
+                                  <div key={field.id}>
+                                    <Label>{field.label}</Label>
+                                    <div className="mt-1">
+                                      <FieldInput field={field} register={editEntryForm.register} />
+                                    </div>
+                                  </div>
+                                ))}
+                                <Button
+                                  type="submit"
+                                  variant="accent"
+                                  className="min-h-9 px-3 py-1.5 text-sm"
+                                  disabled={editEntry.isPending}
+                                >
+                                  {t('save')}
+                                </Button>
+                                <Button type="button" variant="ghost" onClick={() => setEditingEntryId(null)}>
+                                  {t('cancel')}
+                                </Button>
+                              </form>
+                            </td>
+                          </tr>
+                        ) : (
+                          <tr key={entry.id} className="border-b border-rule">
+                            {fields.map((f) => (
+                              <td key={f.id} className="px-4 py-2.5 text-ink">
+                                {renderEntryValue(f, entry)}
+                              </td>
+                            ))}
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right">
+                              <button
+                                onClick={() => startEditEntry(entry)}
+                                className="text-sm text-muted hover:text-ink"
+                              >
+                                {t('edit')}
+                              </button>
+                              <button
+                                onClick={() => confirmDeleteEntry(entry.id)}
+                                className="ms-3 text-sm text-muted hover:text-accent-2"
+                              >
+                                {t('delete')}
+                              </button>
+                            </td>
+                          </tr>
+                        ),
+                      )}
+                    </tbody>
+                    {fields.some((f) => f.config.aggregate) && (
+                      <tfoot>
+                        <tr className="border-t border-rule">
+                          {fields.map((f, i) => {
+                            const value = f.config.aggregate ? computeFieldAggregate(filteredEntries, f) : null;
+                            return (
+                              <td key={f.id} className="px-4 py-2.5 text-muted">
+                                {i === 0 && <span className="me-2 text-xs">{t('totalsRowLabel')}</span>}
+                                {value !== null && (
+                                  <span dir="ltr" className="font-outlier text-ink">
+                                    {value.toFixed(2)}
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
+                          <td />
+                        </tr>
+                      </tfoot>
+                    )}
+                  </table>
+                  {entries?.length === 0 && (
+                    <p className="px-4 py-8 text-center text-sm text-muted">{t('noEntries')}</p>
+                  )}
+                </Card>
+              )}
+
+              {groupField && fields.some((f) => f.config.aggregate) && (
+                <div className="mt-3 flex flex-wrap gap-4 rounded-[var(--radius-input)] bg-paper-2 px-4 py-3 text-sm">
+                  <span className="text-xs text-muted">{t('totalsRowLabel')}</span>
+                  {fields
+                    .filter((f) => f.config.aggregate)
+                    .map((f) => {
+                      const value = computeFieldAggregate(filteredEntries, f);
+                      return (
+                        <span key={f.id}>
+                          <span className="text-muted">{f.label}: </span>
+                          {value !== null && (
+                            <span dir="ltr" className="font-outlier text-ink">
+                              {value.toFixed(2)}
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                </div>
+              )}
+
+              <SectionOperations section={section} entries={filteredEntries} />
             </>
           )}
         </>
