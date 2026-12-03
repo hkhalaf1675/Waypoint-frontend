@@ -114,3 +114,35 @@
   --bn-shadow-light: var(--shadow-card);
   --bn-shadow-medium: var(--cast-stock);
 }
+
+/* Sticky formatting toolbar: `NoteEditor` renders `.note-toolbar` as a `children`
+   of `BlockNoteView` (required for it to reach BlockNote's own editor/component
+   context), which always lands *after* the contenteditable in the DOM -- so it's
+   pulled back to the visual top with flex `order` here, independent of that fixed
+   DOM order, rather than reordering anything BlockNote itself renders. */
+.note-editor .bn-container {
+  display: flex;
+  flex-direction: column;
+}
+.note-toolbar {
+  order: -1;
+  position: sticky;
+  top: 0;
+  z-index: 10; /* local to this scroll region: must stay under BlockNote's own
+    menu/dropdown portals (its shadcn skin's z-50), never the app's page-level
+    --z-* scale, so an open dropdown always paints above this bar, not under it. */
+  background-color: var(--color-cotton);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+/* Flattens the toolbar's own default "floating card" chrome (rounded corners,
+   border, drop shadow meant for a popup) now that it's a permanent bar: the
+   surface and separation above already come from `.note-toolbar` itself, so the
+   bar reads as part of the editor instead of a card floating over it. */
+.note-toolbar .bn-formatting-toolbar {
+  width: 100%;
+  justify-content: flex-start;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+}

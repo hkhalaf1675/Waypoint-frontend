@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import {
   FormattingToolbar,
-  FormattingToolbarController,
   getFormattingToolbarItems,
   useBlockNoteEditor,
   useComponentsContext,
@@ -138,14 +137,22 @@ export function NoteEditor({ note, onChange }: NoteEditorProps) {
         formattingToolbar={false}
         onChange={(editorInstance: BlockNoteEditor) => onChange(editorInstance.document as never)}
       >
-        <FormattingToolbarController
-          formattingToolbar={() => (
-            <FormattingToolbar>
-              {getFormattingToolbarItems()}
-              <FontSizeSelect />
-            </FormattingToolbar>
-          )}
-        />
+        {/* A persistent toolbar instead of BlockNote's default selection-triggered
+         * floating one: `BlockNoteView` always renders this `children` slot after
+         * the contenteditable in the DOM (see `app/tokens.css`'s `.note-editor
+         * .bn-container` rule for why that's required -- it's what gives this
+         * component access to BlockNote's component/editor context), so it's
+         * pulled to the visual top with flex `order` rather than DOM order, and
+         * kept onscreen while scrolling with `position: sticky` on the same
+         * element -- never a global `position: fixed`, so it only sticks within
+         * this note's own editor area, never over the page's title/metadata
+         * above it or any other page. */}
+        <div className="note-toolbar">
+          <FormattingToolbar>
+            {getFormattingToolbarItems()}
+            <FontSizeSelect />
+          </FormattingToolbar>
+        </div>
       </BlockNoteView>
     </div>
   );
