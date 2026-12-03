@@ -238,7 +238,10 @@
     "delete": "Delete",
     "save": "Save",
     "deleteColumnConfirm": "Delete column \"{name}\"? Its notes become unsorted.",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "columnActions": "Column actions",
+    "emptyColumn": "No notes here yet.",
+    "addNote": "+ New note"
   },
   "notes": {
     "title": "Notes",
@@ -250,7 +253,17 @@
     "boardView": "Board",
     "loading": "Loading…",
     "empty": "No notes yet.",
-    "untitled": "Untitled"
+    "emptyFiltered": "No notes match the current filters.",
+    "clearFilters": "Clear filters",
+    "untitled": "Untitled",
+    "unfiled": "Unfiled",
+    "updated": "Updated {time}",
+    "rename": "Rename",
+    "renameLabel": "Note title",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteConfirm": "Delete \"{title}\"? This can't be undone."
   },
   "noteDetail": {
     "titlePlaceholder": "Untitled note",
@@ -258,7 +271,11 @@
     "unfiled": "Unfiled",
     "delete": "Delete",
     "deleteConfirm": "Delete this note? This can't be undone.",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveError": "Couldn't save",
+    "retry": "Retry"
   },
   "profile": {
     "eyebrow": "Account",

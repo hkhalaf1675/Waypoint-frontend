@@ -238,7 +238,10 @@
     "delete": "حذف",
     "save": "حفظ",
     "deleteColumnConfirm": "حذف العمود \"{name}\"؟ تصبح ملاحظاته غير مصنّفة.",
-    "untitled": "بلا عنوان"
+    "untitled": "بلا عنوان",
+    "columnActions": "إجراءات العمود",
+    "emptyColumn": "لا توجد ملاحظات هنا بعد.",
+    "addNote": "+ ملاحظة جديدة"
   },
   "notes": {
     "title": "الملاحظات",
@@ -250,7 +253,17 @@
     "boardView": "لوحة",
     "loading": "جارٍ التحميل…",
     "empty": "لا توجد ملاحظات بعد.",
-    "untitled": "بلا عنوان"
+    "emptyFiltered": "لا توجد ملاحظات مطابقة للفلاتر الحالية.",
+    "clearFilters": "إزالة الفلاتر",
+    "untitled": "بلا عنوان",
+    "unfiled": "غير مُصنَّفة",
+    "updated": "آخر تحديث {time}",
+    "rename": "إعادة التسمية",
+    "renameLabel": "عنوان الملاحظة",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "deleteConfirm": "حذف \"{title}\"؟ لا يمكن التراجع عن هذا."
   },
   "noteDetail": {
     "titlePlaceholder": "ملاحظة بلا عنوان",
@@ -258,7 +271,11 @@
     "unfiled": "غير مصنّفة",
     "delete": "حذف",
     "deleteConfirm": "حذف هذه الملاحظة؟ لا يمكن التراجع عن ذلك.",
-    "loading": "جارٍ التحميل…"
+    "loading": "جارٍ التحميل…",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم الحفظ",
+    "saveError": "تعذّر الحفظ",
+    "retry": "إعادة المحاولة"
   },
   "profile": {
     "eyebrow": "الحساب",

@@ -11,9 +11,11 @@ import { useConfirm } from '@/components/confirm-dialog';
 export interface NotebookSidebarProps {
   selectedNotebookId: string | null;
   onSelect: (notebookId: string | null) => void;
+  totalNoteCount?: number;
+  noteCountsByNotebookId?: Map<string, number>;
 }
 
-export function NotebookSidebar({ selectedNotebookId, onSelect }: NotebookSidebarProps) {
+export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, noteCountsByNotebookId }: NotebookSidebarProps) {
   const t = useTranslations('notebooks');
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -68,11 +70,12 @@ export function NotebookSidebar({ selectedNotebookId, onSelect }: NotebookSideba
       <button
         type="button"
         onClick={() => onSelect(null)}
-        className={`w-full rounded-[var(--radius-input)] px-3 py-2 text-left text-sm ${
+        className={`flex w-full items-center justify-between gap-2 rounded-[var(--radius-input)] px-3 py-2 text-left text-sm ${
           selectedNotebookId === null ? 'bg-paper-2 font-medium text-print' : 'text-muted hover:text-print'
         }`}
       >
-        {t('allNotes')}
+        <span className="min-w-0 truncate">{t('allNotes')}</span>
+        {totalNoteCount !== undefined && <span className="shrink-0 text-xs text-muted">{totalNoteCount}</span>}
       </button>
 
       <form
@@ -126,8 +129,13 @@ export function NotebookSidebar({ selectedNotebookId, onSelect }: NotebookSideba
                     selectedNotebookId === notebook.id ? 'bg-paper-2 font-medium text-print' : 'text-muted hover:text-print'
                   }`}
                 >
-                  <button type="button" onClick={() => onSelect(notebook.id)} className="min-w-0 flex-1 truncate text-left">
-                    {notebook.name}
+                  <button
+                    type="button"
+                    onClick={() => onSelect(notebook.id)}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
+                  >
+                    <span className="min-w-0 truncate">{notebook.name}</span>
+                    <span className="shrink-0 text-xs text-muted">{noteCountsByNotebookId?.get(notebook.id) ?? 0}</span>
                   </button>
                   <Button
                     type="button"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -20,7 +20,7 @@ import {
 import { apiFetch } from '@/lib/api-client';
 import type { BoardColumn, Note, Notebook } from '@/lib/api-types';
 import { Badge, Button, Input } from '@/components/ui';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useConfirm } from '@/components/confirm-dialog';
 
 // Not a real board column id -- the implicit bucket for notes filed in this
@@ -39,6 +39,7 @@ export interface BoardViewProps {
 export function BoardView({ notebookId }: BoardViewProps) {
   const t = useTranslations('board');
   const confirm = useConfirm();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [newColumnName, setNewColumnName] = useState('');
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
@@ -71,6 +72,12 @@ export function BoardView({ notebookId }: BoardViewProps) {
     mutationFn: ({ noteId, boardColumnId }: { noteId: string; boardColumnId: string | null }) =>
       apiFetch<Note>(`/notes/${noteId}`, { method: 'PATCH', body: { boardColumnId } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notes', notebookId] }),
+  });
+
+  const createNote = useMutation({
+    mutationFn: (boardColumnId: string | null) =>
+      apiFetch<Note>('/notes', { method: 'POST', body: { notebookId, boardColumnId } }),
+    onSuccess: (note) => router.push(`/notes/${note.id}`),
   });
 
   if (!notebook) {
@@ -151,7 +158,12 @@ export function BoardView({ notebookId }: BoardViewProps) {
         onDragEnd={handleDragEnd}
       >
         <div className="flex gap-4 overflow-x-auto pb-4">
-          <BoardColumnView id={UNASSIGNED_COLUMN} name={t('unassigned')} notes={notesIn(null)} />
+          <BoardColumnView
+            id={UNASSIGNED_COLUMN}
+            name={t('unassigned')}
+            notes={notesIn(null)}
+            onCreateNote={() => createNote.mutate(null)}
+          />
           {columns.map((column) => (
             <BoardColumnView
               key={column.id}
@@ -160,6 +172,7 @@ export function BoardView({ notebookId }: BoardViewProps) {
               notes={notesIn(column.id)}
               onRename={(name) => renameColumn(column.id, name)}
               onDelete={() => removeColumn(column)}
+              onCreateNote={() => createNote.mutate(column.id)}
             />
           ))}
         </div>
@@ -176,12 +189,14 @@ function BoardColumnView({
   notes,
   onRename,
   onDelete,
+  onCreateNote,
 }: {
   id: string;
   name: string;
   notes: Note[];
   onRename?: (name: string) => void;
   onDelete?: () => void;
+  onCreateNote: () => void;
 }) {
   const t = useTranslations('board');
   const { setNodeRef, isOver } = useDroppable({ id });
@@ -191,7 +206,9 @@ function BoardColumnView({
   return (
     <div
       ref={setNodeRef}
-      className={`flex w-64 shrink-0 flex-col gap-2 rounded-[var(--radius-stock)] p-3 ${isOver ? 'bg-paper-2' : 'bg-paper'}`}
+      className={`flex w-64 shrink-0 flex-col gap-2 rounded-[var(--radius-stock)] p-3 transition-colors duration-[var(--dur-short)] ${
+        isOver ? 'bg-paper-3 ring-2 ring-board' : 'bg-paper-2 shadow-[var(--edge-stock)]'
+      }`}
     >
       <div className="flex items-center gap-1">
         {isEditing && onRename ? (
@@ -218,33 +235,100 @@ function BoardColumnView({
             <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-print">
               {name} <span className="text-muted">({notes.length})</span>
             </h3>
-            {onRename && (
-              <Button
-                type="button"
-                variant="ghost"
-                className="shrink-0"
-                onClick={() => {
-                  setEditName(name);
-                  setIsEditing(true);
-                }}
-              >
-                {t('rename')}
-              </Button>
-            )}
-            {onDelete && (
-              <Button type="button" variant="destructive" className="shrink-0" onClick={onDelete}>
-                {t('delete')}
-              </Button>
+            {(onRename || onDelete) && (
+              <ColumnMenu
+                onRename={
+                  onRename &&
+                  (() => {
+                    setEditName(name);
+                    setIsEditing(true);
+                  })
+                }
+                onDelete={onDelete}
+              />
             )}
           </>
         )}
       </div>
 
-      <div className="flex min-h-16 flex-col gap-2">
+      <div className="flex min-h-16 flex-1 flex-col gap-2">
         {notes.map((note) => (
           <NoteCard key={note.id} note={note} />
         ))}
+        {notes.length === 0 && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-[var(--radius-input)] border border-dashed border-rule-2 px-2 py-4 text-center">
+            <p className="text-xs text-muted">{t('emptyColumn')}</p>
+            <button type="button" onClick={onCreateNote} className="text-xs text-muted underline underline-offset-4 hover:text-print">
+              {t('addNote')}
+            </button>
+          </div>
+        )}
       </div>
+    </div>
+  );
+}
+
+/** A small overflow menu local to the board column header -- not promoted to
+ * `components/ui.tsx` since this is the only place a menu like this is needed
+ * yet (see react-patterns: don't abstract before a second use). */
+function ColumnMenu({ onRename, onDelete }: { onRename?: () => void; onDelete?: () => void }) {
+  const t = useTranslations('board');
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [open]);
+
+  function choose(action?: () => void) {
+    setOpen(false);
+    action?.();
+  }
+
+  return (
+    <div ref={rootRef} className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={t('columnActions')}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="rounded-[var(--radius-input)] px-1.5 py-0.5 text-muted hover:bg-paper-3 hover:text-print"
+      >
+        &#8942;
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute end-0 top-full z-[var(--z-dropdown)] mt-1 min-w-28 rounded-[var(--radius-input)] bg-cotton py-1 shadow-[var(--edge-stock),var(--cast-stock)]"
+        >
+          {onRename && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => choose(onRename)}
+              className="block w-full px-3 py-1.5 text-start text-sm text-muted hover:bg-paper-2 hover:text-print"
+            >
+              {t('rename')}
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => choose(onDelete)}
+              className="block w-full px-3 py-1.5 text-start text-sm text-ink-2 hover:bg-paper-2 hover:text-accent-2"
+            >
+              {t('delete')}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -256,7 +340,7 @@ function NoteCard({ note }: { note: Note }) {
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={`touch-none cursor-grab rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] p-3 text-print shadow-[var(--edge-stock),var(--cast-stock)] ${
+      className={`touch-none cursor-grab rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] p-3 text-print shadow-[var(--edge-stock),var(--cast-stock)] transition-[opacity,box-shadow,transform] duration-[var(--dur-short)] hover:-translate-y-px hover:shadow-[var(--edge-stock),var(--cast-stock-lift)] ${
         isDragging ? 'opacity-40' : ''
       }`}
     >
@@ -272,6 +356,7 @@ function NoteCardContent({ note }: { note: Note }) {
       <Link href={`/notes/${note.id}`} className="text-sm text-print hover:underline">
         {note.title || t('untitled')}
       </Link>
+      {note.plainText && <p className="mt-1 line-clamp-2 text-xs text-muted">{note.plainText}</p>}
       {note.tags && note.tags.length > 0 && (
         <div className="mt-1.5 flex flex-wrap gap-1">
           {note.tags.map(({ tag }) => (

@@ -85,6 +85,10 @@ export default function NoteDetailPage() {
     }
   }
 
+  function retrySave() {
+    if (saveNote.variables) saveNote.mutate(saveNote.variables);
+  }
+
   if (!note) {
     return <p className="text-sm text-muted">{t('loading')}</p>;
   }
@@ -99,7 +103,7 @@ export default function NoteDetailPage() {
         className="min-h-0 border-none bg-transparent px-0 font-display text-3xl text-ink shadow-none focus-visible:outline-none"
       />
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <Select
             value={note.notebookId ?? ''}
@@ -118,12 +122,27 @@ export default function NoteDetailPage() {
           <TagPicker noteId={note.id} assignedTags={note.tags?.map((assignment) => assignment.tag) ?? []} />
         </div>
 
-        <Button type="button" variant="destructive" onClick={handleDelete}>
-          {t('delete')}
-        </Button>
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-muted" role="status" aria-live="polite">
+            {saveNote.isPending && t('saving')}
+            {saveNote.isError && (
+              <span className="text-accent-2">
+                {t('saveError')}{' '}
+                <button type="button" onClick={retrySave} className="underline underline-offset-4 hover:text-ink">
+                  {t('retry')}
+                </button>
+              </span>
+            )}
+            {saveNote.isSuccess && !saveNote.isPending && t('saved')}
+          </p>
+
+          <Button type="button" variant="destructive" onClick={handleDelete}>
+            {t('delete')}
+          </Button>
+        </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-8">
         <NoteEditor note={note} onChange={handleContentChange} />
       </div>
     </div>
