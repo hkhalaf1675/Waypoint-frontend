@@ -13,6 +13,7 @@ import { BoardView } from '@/components/notes/BoardView';
 import { NoteSearch } from '@/components/notes/NoteSearch';
 
 type ViewMode = 'list' | 'board';
+type SortBy = 'updatedAt' | 'createdAt' | 'title';
 
 /** Localized "3 days ago" style phrasing -- Intl.RelativeTimeFormat already
  * handles pluralization and locale per next-intl's active locale, so no
@@ -39,6 +40,7 @@ export default function NotesPage() {
   const queryClient = useQueryClient();
   const [selectedNotebookId, setSelectedNotebookId] = useState<string | null>(null);
   const [tagFilter, setTagFilter] = useState('');
+  const [sortBy, setSortBy] = useState<SortBy>('updatedAt');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -83,6 +85,21 @@ export default function NotesPage() {
 
   const notebookById = useMemo(() => new Map((notebooks ?? []).map((notebook) => [notebook.id, notebook])), [notebooks]);
   const activeTag = tags?.find((tag) => tag.id === tagFilter);
+
+  // Sorting is a pure client-side re-order of the already-filtered page of notes
+  // (the list endpoint always returns `updatedAt desc` -- see notes.service.ts#listNotes)
+  // rather than a new query param, since every field it sorts by is already present
+  // on each row and the result set here is small per user.
+  const sortedNotes = useMemo(() => {
+    if (!notes) return notes;
+    const sorted = [...notes];
+    if (sortBy === 'title') {
+      sorted.sort((a, b) => (a.title || '').localeCompare(b.title || '', locale));
+    } else if (sortBy === 'createdAt') {
+      sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+    return sorted;
+  }, [notes, sortBy, locale]);
 
   const createNote = useMutation({
     mutationFn: () => apiFetch<Note>('/notes', { method: 'POST', body: { notebookId: selectedNotebookId } }),
@@ -144,16 +161,15 @@ export default function NotesPage() {
           title={t('title')}
           description={t('description')}
           action={
-            <div className="flex items-center gap-2">
-              <NoteSearch />
-              <Button type="button" variant="accent" onClick={() => createNote.mutate()} disabled={createNote.isPending}>
-                {t('newNote')}
-              </Button>
-            </div>
+            <Button type="button" variant="accent" onClick={() => createNote.mutate()} disabled={createNote.isPending}>
+              {t('newNote')}
+            </Button>
           }
         />
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
+          <NoteSearch />
+
           <Select value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} className="w-auto" aria-label={t('tagFilterLabel')}>
             <option value="">{t('allTags')}</option>
             {tags?.map((tag) => (
@@ -174,12 +190,41 @@ export default function NotesPage() {
             </button>
           )}
 
+          <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)} className="w-auto" aria-label={t('sortLabel')}>
+            <option value="updatedAt">{t('sortUpdated')}</option>
+            <option value="createdAt">{t('sortCreated')}</option>
+            <option value="title">{t('sortTitle')}</option>
+          </Select>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedNotebookId(null);
+                setTagFilter('');
+              }}
+              className="text-sm text-muted underline underline-offset-4 hover:text-print"
+            >
+              {t('clearFilters')}
+            </button>
+          )}
+
           {selectedNotebookId && (
-            <div className="flex gap-1">
-              <Button type="button" variant={viewMode === 'list' ? 'outline' : 'ghost'} onClick={() => setViewMode('list')}>
+            <div role="group" aria-label={t('viewSwitcherLabel')} className="ms-auto flex gap-1 rounded-[var(--radius-input)] border border-rule p-0.5">
+              <Button
+                type="button"
+                variant={viewMode === 'list' ? 'outline' : 'ghost'}
+                aria-pressed={viewMode === 'list'}
+                onClick={() => setViewMode('list')}
+              >
                 {t('listView')}
               </Button>
-              <Button type="button" variant={viewMode === 'board' ? 'outline' : 'ghost'} onClick={() => setViewMode('board')}>
+              <Button
+                type="button"
+                variant={viewMode === 'board' ? 'outline' : 'ghost'}
+                aria-pressed={viewMode === 'board'}
+                onClick={() => setViewMode('board')}
+              >
                 {t('boardView')}
               </Button>
             </div>
@@ -193,7 +238,7 @@ export default function NotesPage() {
             <p className="text-sm text-muted">{t('loading')}</p>
           ) : (
             <Card className="divide-y divide-rule">
-              {notes?.map((note) => {
+              {sortedNotes?.map((note) => {
                 const notebookName = note.notebookId ? notebookById.get(note.notebookId)?.name : t('unfiled');
                 const isRenaming = renamingId === note.id;
 
@@ -254,7 +299,7 @@ export default function NotesPage() {
                   </div>
                 );
               })}
-              {notes?.length === 0 && (
+              {sortedNotes?.length === 0 && (
                 <div className="px-4 py-8 text-center text-sm text-muted">
                   <p>{hasActiveFilters ? t('emptyFiltered') : t('empty')}</p>
                   {hasActiveFilters && (

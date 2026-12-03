@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -22,6 +22,7 @@ import type { BoardColumn, Note, Notebook } from '@/lib/api-types';
 import { Badge, Button, Input } from '@/components/ui';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useConfirm } from '@/components/confirm-dialog';
+import { OverflowMenu } from '@/components/notes/OverflowMenu';
 
 // Not a real board column id -- the implicit bucket for notes filed in this
 // notebook that haven't been dropped into a column yet (`boardColumnId: null`).
@@ -236,15 +237,22 @@ function BoardColumnView({
               {name} <span className="text-muted">({notes.length})</span>
             </h3>
             {(onRename || onDelete) && (
-              <ColumnMenu
-                onRename={
-                  onRename &&
-                  (() => {
-                    setEditName(name);
-                    setIsEditing(true);
-                  })
-                }
-                onDelete={onDelete}
+              <OverflowMenu
+                label={t('columnActions')}
+                items={[
+                  ...(onRename
+                    ? [
+                        {
+                          label: t('rename'),
+                          onClick: () => {
+                            setEditName(name);
+                            setIsEditing(true);
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(onDelete ? [{ label: t('delete'), onClick: onDelete, destructive: true }] : []),
+                ]}
               />
             )}
           </>
@@ -264,71 +272,6 @@ function BoardColumnView({
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-/** A small overflow menu local to the board column header -- not promoted to
- * `components/ui.tsx` since this is the only place a menu like this is needed
- * yet (see react-patterns: don't abstract before a second use). */
-function ColumnMenu({ onRename, onDelete }: { onRename?: () => void; onDelete?: () => void }) {
-  const t = useTranslations('board');
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function handlePointerDown(event: PointerEvent) {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
-  }, [open]);
-
-  function choose(action?: () => void) {
-    setOpen(false);
-    action?.();
-  }
-
-  return (
-    <div ref={rootRef} className="relative shrink-0">
-      <button
-        type="button"
-        aria-label={t('columnActions')}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="rounded-[var(--radius-input)] px-1.5 py-0.5 text-muted hover:bg-paper-3 hover:text-print"
-      >
-        &#8942;
-      </button>
-      {open && (
-        <div
-          role="menu"
-          className="absolute end-0 top-full z-[var(--z-dropdown)] mt-1 min-w-28 rounded-[var(--radius-input)] bg-cotton py-1 shadow-[var(--edge-stock),var(--cast-stock)]"
-        >
-          {onRename && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => choose(onRename)}
-              className="block w-full px-3 py-1.5 text-start text-sm text-muted hover:bg-paper-2 hover:text-print"
-            >
-              {t('rename')}
-            </button>
-          )}
-          {onDelete && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => choose(onDelete)}
-              className="block w-full px-3 py-1.5 text-start text-sm text-ink-2 hover:bg-paper-2 hover:text-accent-2"
-            >
-              {t('delete')}
-            </button>
-          )}
-        </div>
-      )}
     </div>
   );
 }

@@ -7,6 +7,30 @@ import { apiFetch } from '@/lib/api-client';
 import type { Notebook } from '@/lib/api-types';
 import { Button, Input } from '@/components/ui';
 import { useConfirm } from '@/components/confirm-dialog';
+import { OverflowMenu } from '@/components/notes/OverflowMenu';
+
+/** 16px line icons, `currentColor`-stroked so they inherit each row's text color
+ * (muted vs. print) automatically -- selection is still conveyed primarily through
+ * background + font weight, never color alone, per the icons' own stroke width. */
+function AllNotesIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true" className="shrink-0">
+      <rect x="2" y="2.5" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3" />
+      <rect x="9" y="2.5" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3" />
+      <rect x="2" y="9.5" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3" />
+      <rect x="9" y="9.5" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
+function NotebookIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true" className="shrink-0">
+      <rect x="2.5" y="2" width="11" height="12" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M5.5 2v12" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
 
 export interface NotebookSidebarProps {
   selectedNotebookId: string | null;
@@ -74,7 +98,10 @@ export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, 
           selectedNotebookId === null ? 'bg-paper-2 font-medium text-print' : 'text-muted hover:text-print'
         }`}
       >
-        <span className="min-w-0 truncate">{t('allNotes')}</span>
+        <span className="flex min-w-0 items-center gap-2 truncate">
+          <AllNotesIcon />
+          {t('allNotes')}
+        </span>
         {totalNoteCount !== undefined && <span className="shrink-0 text-xs text-muted">{totalNoteCount}</span>}
       </button>
 
@@ -134,25 +161,20 @@ export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, 
                     onClick={() => onSelect(notebook.id)}
                     className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
                   >
-                    <span className="min-w-0 truncate">{notebook.name}</span>
+                    <span className="flex min-w-0 items-center gap-2 truncate">
+                      <NotebookIcon />
+                      {notebook.name}
+                    </span>
                     <span className="shrink-0 text-xs text-muted">{noteCountsByNotebookId?.get(notebook.id) ?? 0}</span>
                   </button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="shrink-0 opacity-0 group-hover:opacity-100"
-                    onClick={() => startEditing(notebook)}
-                  >
-                    {t('rename')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    className="shrink-0 opacity-0 group-hover:opacity-100"
-                    onClick={() => confirmDelete(notebook)}
-                  >
-                    {t('delete')}
-                  </Button>
+                  <OverflowMenu
+                    label={t('notebookActions')}
+                    className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                    items={[
+                      { label: t('rename'), onClick: () => startEditing(notebook) },
+                      { label: t('delete'), onClick: () => confirmDelete(notebook), destructive: true },
+                    ]}
+                  />
                 </div>
               )}
             </li>
