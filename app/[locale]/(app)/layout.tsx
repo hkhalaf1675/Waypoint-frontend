@@ -10,8 +10,8 @@ const NAV = [
   { href: '/todos', key: 'todos', num: '01' },
   { href: '/calendar', key: 'calendar', num: '02' },
   { href: '/sections', key: 'sections', num: '03' },
-  { href: '/settings/billing', key: 'billing', num: '04' },
-  { href: '/notes', key: 'notes', num: '05' },
+  { href: '/notes', key: 'notes', num: '04' },
+  { href: '/settings/billing', key: 'billing', num: '05' },
 ] as const;
 
 // Client-rendered, requires auth. proxy.ts (a UX-only hint based on a non-sensitive
