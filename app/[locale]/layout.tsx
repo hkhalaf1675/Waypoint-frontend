@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -10,6 +10,15 @@ import { ConfirmDialogProvider } from "@/components/confirm-dialog";
 export const metadata: Metadata = {
   title: "Waypoint",
   description: "A personal operating system -- todos, calendar, and anything you're tracking.",
+};
+
+// interactive-widget=resizes-content: without it, the on-screen keyboard overlays
+// content instead of shrinking the viewport -- BlockNote's own mobile-compatibility
+// docs call this out explicitly for its editor (the Notes module).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
 };
 
 export function generateStaticParams() {

@@ -87,3 +87,30 @@
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+
+/* BlockNote (the Notes module's rich editor) themed onto Coral: overrides the
+   library's own `.bn-root` variables rather than its shipped light/dark skin.
+   Highlight/text-color swatches are left at BlockNote's defaults -- those are a
+   deliberate fixed palette (like Notion's), not chrome that needs to match Coral. */
+.note-editor .bn-root {
+  --bn-font-family: var(--font-body);
+  --bn-border: var(--color-rule);
+  --bn-border-radius: var(--radius-input);
+  --bn-colors-editor-background: var(--color-cotton);
+  --bn-colors-editor-text: var(--color-print);
+  --bn-colors-border: var(--color-rule);
+  --bn-colors-menu-background: var(--color-paper);
+  --bn-colors-menu-text: var(--color-print);
+  --bn-colors-hovered-background: var(--color-paper-2);
+  --bn-colors-hovered-text: var(--color-print);
+  --bn-colors-selected-background: var(--color-accent);
+  --bn-colors-selected-text: var(--color-accent-ink);
+  --bn-colors-disabled-background: var(--color-paper-3);
+  --bn-colors-disabled-text: var(--color-muted);
+  --bn-colors-side-menu: var(--color-muted);
+  --bn-colors-tooltip-background: var(--color-board);
+  --bn-colors-tooltip-text: var(--color-board-type);
+  --bn-colors-shadow: oklch(var(--shade) / 0.3);
+  --bn-shadow-light: var(--shadow-card);
+  --bn-shadow-medium: var(--cast-stock);
+}

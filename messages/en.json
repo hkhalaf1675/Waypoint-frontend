@@ -19,6 +19,7 @@
     "todos": "Todos",
     "calendar": "Calendar",
     "sections": "Sections",
+    "notes": "Notes",
     "billing": "Billing",
     "profile": "Profile",
     "logout": "Log out",
@@ -204,6 +205,60 @@
     "select": "Select",
     "boolean": "Boolean",
     "url": "URL"
+  },
+  "notebooks": {
+    "allNotes": "All notes",
+    "placeholder": "New notebook name",
+    "create": "Create",
+    "loading": "Loading…",
+    "empty": "No notebooks yet.",
+    "rename": "Rename",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "deleteConfirm": "Delete \"{name}\"? Its notes stay but become unfiled."
+  },
+  "noteTags": {
+    "newTagPlaceholder": "New tag",
+    "create": "Add"
+  },
+  "noteSearch": {
+    "placeholder": "Search notes…",
+    "loading": "Searching…",
+    "empty": "No matches.",
+    "untitled": "Untitled"
+  },
+  "board": {
+    "disabled": "Board view is off for this notebook.",
+    "enable": "Turn on board view",
+    "newColumnPlaceholder": "New column name",
+    "addColumn": "Add column",
+    "unassigned": "Unsorted",
+    "rename": "Rename",
+    "delete": "Delete",
+    "save": "Save",
+    "deleteColumnConfirm": "Delete column \"{name}\"? Its notes become unsorted.",
+    "untitled": "Untitled"
+  },
+  "notes": {
+    "title": "Notes",
+    "description": "Notebooks, tags, and a board view for notes that move through stages.",
+    "newNote": "New note",
+    "allTags": "All tags",
+    "tagFilterLabel": "Filter by tag",
+    "listView": "List",
+    "boardView": "Board",
+    "loading": "Loading…",
+    "empty": "No notes yet.",
+    "untitled": "Untitled"
+  },
+  "noteDetail": {
+    "titlePlaceholder": "Untitled note",
+    "notebookLabel": "Notebook",
+    "unfiled": "Unfiled",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this note? This can't be undone.",
+    "loading": "Loading…"
   },
   "profile": {
     "eyebrow": "Account",

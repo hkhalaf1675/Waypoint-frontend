@@ -19,6 +19,7 @@
     "todos": "المهام",
     "calendar": "التقويم",
     "sections": "الأقسام",
+    "notes": "الملاحظات",
     "billing": "الفوترة",
     "profile": "الملف الشخصي",
     "logout": "تسجيل الخروج",
@@ -204,6 +205,60 @@
     "select": "اختيار",
     "boolean": "منطقي",
     "url": "رابط"
+  },
+  "notebooks": {
+    "allNotes": "كل الملاحظات",
+    "placeholder": "اسم دفتر جديد",
+    "create": "إنشاء",
+    "loading": "جارٍ التحميل…",
+    "empty": "لا توجد دفاتر بعد.",
+    "rename": "إعادة التسمية",
+    "delete": "حذف",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "deleteConfirm": "حذف \"{name}\"؟ تبقى ملاحظاته لكنها تصبح غير مُصنَّفة."
+  },
+  "noteTags": {
+    "newTagPlaceholder": "وسم جديد",
+    "create": "إضافة"
+  },
+  "noteSearch": {
+    "placeholder": "البحث في الملاحظات…",
+    "loading": "جارٍ البحث…",
+    "empty": "لا توجد نتائج.",
+    "untitled": "بلا عنوان"
+  },
+  "board": {
+    "disabled": "عرض اللوحة غير مفعّل لهذا الدفتر.",
+    "enable": "تفعيل عرض اللوحة",
+    "newColumnPlaceholder": "اسم عمود جديد",
+    "addColumn": "إضافة عمود",
+    "unassigned": "غير مصنّف",
+    "rename": "إعادة التسمية",
+    "delete": "حذف",
+    "save": "حفظ",
+    "deleteColumnConfirm": "حذف العمود \"{name}\"؟ تصبح ملاحظاته غير مصنّفة.",
+    "untitled": "بلا عنوان"
+  },
+  "notes": {
+    "title": "الملاحظات",
+    "description": "دفاتر ووسوم وعرض لوحة للملاحظات التي تتنقّل بين مراحل.",
+    "newNote": "ملاحظة جديدة",
+    "allTags": "كل الوسوم",
+    "tagFilterLabel": "تصفية بالوسم",
+    "listView": "قائمة",
+    "boardView": "لوحة",
+    "loading": "جارٍ التحميل…",
+    "empty": "لا توجد ملاحظات بعد.",
+    "untitled": "بلا عنوان"
+  },
+  "noteDetail": {
+    "titlePlaceholder": "ملاحظة بلا عنوان",
+    "notebookLabel": "الدفتر",
+    "unfiled": "غير مصنّفة",
+    "delete": "حذف",
+    "deleteConfirm": "حذف هذه الملاحظة؟ لا يمكن التراجع عن ذلك.",
+    "loading": "جارٍ التحميل…"
   },
   "profile": {
     "eyebrow": "الحساب",

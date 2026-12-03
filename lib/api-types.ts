@@ -78,3 +78,67 @@ export interface Subscription {
   status: 'active' | 'past_due' | 'canceled' | 'trialing';
   currentPeriodEnd: string | null;
 }
+
+export interface BoardColumn {
+  id: string;
+  name: string;
+}
+
+export interface Notebook {
+  id: string;
+  ownerId: string;
+  name: string;
+  icon: string | null;
+  position: number;
+  boardColumns: BoardColumn[] | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NoteTag {
+  id: string;
+  ownerId: string;
+  name: string;
+  color: string | null;
+  createdAt: string;
+}
+
+export interface NoteAttachment {
+  id: string;
+  ownerId: string;
+  noteId: string;
+  kind: string;
+  storageKey: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export interface Note {
+  id: string;
+  ownerId: string;
+  notebookId: string | null;
+  title: string;
+  // The BlockNote document is an array of blocks -- kept as `unknown[]` here rather
+  // than BlockNote's own `Block[]` type, the same "validated at the API layer, not
+  // re-typed 1:1 here" precedent as `Section.automation`/`SectionEntry.data`;
+  // components that need BlockNote's real type narrow it themselves via
+  // `@blocknote/core`.
+  content: unknown[];
+  plainText: string;
+  boardColumnId: string | null;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
+  tags?: { tag: NoteTag }[];
+  attachments?: NoteAttachment[];
+}
+
+export interface NoteSearchResult {
+  id: string;
+  title: string;
+  notebookId: string | null;
+  boardColumnId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

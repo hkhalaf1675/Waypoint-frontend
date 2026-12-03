@@ -1,6 +1,6 @@
 import { getAccessToken, setAccessToken } from './auth/token-store';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8121';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8121';
 
 export class ApiError extends Error {
   constructor(
@@ -71,11 +71,15 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
       ...rest,
       credentials: 'include', // carries the httpOnly refresh cookie to /auth/refresh
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        // A FormData body (file uploads) must NOT get an explicit Content-Type: the
+        // browser sets its own `multipart/form-data; boundary=...` when it serializes
+        // the body, and an explicit header here would override that with one missing
+        // the boundary, which the server can't parse.
+        ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     });
   };
 
