@@ -11,6 +11,7 @@ import { useConfirm } from '@/components/confirm-dialog';
 import { NotebookSidebar } from '@/components/notes/NotebookSidebar';
 import { BoardView } from '@/components/notes/BoardView';
 import { NoteSearch } from '@/components/notes/NoteSearch';
+import { OverflowMenu } from '@/components/notes/OverflowMenu';
 
 type ViewMode = 'list' | 'board';
 type SortBy = 'updatedAt' | 'createdAt' | 'title';
@@ -34,6 +35,7 @@ function formatRelativeTime(iso: string, locale: string): string {
 
 export default function NotesPage() {
   const t = useTranslations('notes');
+  const tCommon = useTranslations('common');
   const locale = useLocale();
   const router = useRouter();
   const confirm = useConfirm();
@@ -55,11 +57,13 @@ export default function NotesPage() {
     queryFn: () => apiFetch<Notebook[]>('/notebooks'),
   });
 
-  const { data: notes, isLoading } = useQuery<Note[]>({
-    queryKey: ['notes', selectedNotebookId, tagFilter],
+  const activeNotebookId = notebooks && selectedNotebookId && !notebooks.some((notebook) => notebook.id === selectedNotebookId) ? null : selectedNotebookId;
+
+  const { data: notes, isLoading, isError, refetch } = useQuery<Note[]>({
+    queryKey: ['notes', activeNotebookId, tagFilter],
     queryFn: () => {
       const params = new URLSearchParams();
-      if (selectedNotebookId) params.set('notebookId', selectedNotebookId);
+      if (activeNotebookId) params.set('notebookId', activeNotebookId);
       if (tagFilter) params.set('tagId', tagFilter);
       return apiFetch<Note[]>(`/notes?${params.toString()}`);
     },
@@ -85,6 +89,7 @@ export default function NotesPage() {
 
   const notebookById = useMemo(() => new Map((notebooks ?? []).map((notebook) => [notebook.id, notebook])), [notebooks]);
   const activeTag = tags?.find((tag) => tag.id === tagFilter);
+  const activeNotebook = activeNotebookId ? notebookById.get(activeNotebookId) : null;
 
   // Sorting is a pure client-side re-order of the already-filtered page of notes
   // (the list endpoint always returns `updatedAt desc` -- see notes.service.ts#listNotes)
@@ -102,7 +107,7 @@ export default function NotesPage() {
   }, [notes, sortBy, locale]);
 
   const createNote = useMutation({
-    mutationFn: () => apiFetch<Note>('/notes', { method: 'POST', body: { notebookId: selectedNotebookId } }),
+    mutationFn: () => apiFetch<Note>('/notes', { method: 'POST', body: { notebookId: activeNotebookId } }),
     onSuccess: (note) => router.push(`/notes/${note.id}`),
   });
 
@@ -145,18 +150,19 @@ export default function NotesPage() {
     }
   }
 
-  const hasActiveFilters = Boolean(selectedNotebookId || tagFilter);
+  const hasActiveFilters = Boolean(activeNotebookId || tagFilter);
 
   return (
-    <div className="flex gap-8">
+    <div className="flex flex-col gap-5 md:flex-row md:gap-8">
       <NotebookSidebar
-        selectedNotebookId={selectedNotebookId}
+        selectedNotebookId={activeNotebookId}
         onSelect={selectNotebook}
         totalNoteCount={allNotes?.length}
         noteCountsByNotebookId={noteCountsByNotebookId}
       />
 
       <div className="min-w-0 flex-1">
+        <p className="mb-1 text-xs text-muted">{t('breadcrumbWorkspace')} <span aria-hidden="true">/</span> {t('title')}</p>
         <PageHeader
           title={t('title')}
           description={t('description')}
@@ -167,8 +173,19 @@ export default function NotesPage() {
           }
         />
 
+        {(createNote.isError || renameNote.isError || deleteNote.isError) && (
+          <p className="mt-3 text-sm text-error" role="alert">{tCommon('actionFailed')}</p>
+        )}
+
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <NoteSearch />
+
+          {activeNotebook && (
+            <span className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-paper-2 px-3 py-1 text-sm text-print">
+              {t('notebookFilter', { name: activeNotebook.name })}
+              <button type="button" onClick={() => selectNotebook(null)} className="rounded-full px-1 text-muted hover:text-print focus-visible:outline-2 focus-visible:outline-focus" aria-label={t('removeNotebookFilter', { name: activeNotebook.name })}>×</button>
+            </span>
+          )}
 
           <Select value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} className="w-auto" aria-label={t('tagFilterLabel')}>
             <option value="">{t('allTags')}</option>
@@ -183,6 +200,7 @@ export default function NotesPage() {
             <button
               type="button"
               onClick={() => setTagFilter('')}
+              aria-label={t('removeTagFilter', { name: activeTag.name })}
               className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-paper-2 px-2.5 py-0.5 text-sm text-muted hover:text-print"
             >
               {activeTag.name}
@@ -209,7 +227,7 @@ export default function NotesPage() {
             </button>
           )}
 
-          {selectedNotebookId && (
+          {activeNotebookId && (
             <div role="group" aria-label={t('viewSwitcherLabel')} className="ms-auto flex gap-1 rounded-[var(--radius-input)] border border-rule p-0.5">
               <Button
                 type="button"
@@ -232,18 +250,22 @@ export default function NotesPage() {
         </div>
 
         <div className="mt-6">
-          {viewMode === 'board' && selectedNotebookId ? (
-            <BoardView notebookId={selectedNotebookId} />
+          {viewMode === 'board' && activeNotebookId ? (
+            <BoardView notebookId={activeNotebookId} tagFilter={tagFilter} sortBy={sortBy} />
+          ) : isError ? (
+            <div className="flex flex-col items-start gap-2" role="alert"><p className="text-sm text-error">{tCommon('actionFailed')}</p><Button type="button" variant="outline" onClick={() => void refetch()}>{t('retry')}</Button></div>
           ) : isLoading ? (
-            <p className="text-sm text-muted">{t('loading')}</p>
+            <div className="space-y-2" role="status" aria-label={t('loading')}>
+              {[0, 1, 2, 3].map((item) => <div key={item} className="h-16 animate-pulse rounded-[var(--radius-stock)] bg-paper-2" />)}
+            </div>
           ) : (
-            <Card className="divide-y divide-rule">
+            <Card className="divide-y divide-rule" aria-label={t('listLabel')}>
               {sortedNotes?.map((note) => {
                 const notebookName = note.notebookId ? notebookById.get(note.notebookId)?.name : t('unfiled');
                 const isRenaming = renamingId === note.id;
 
                 return (
-                  <div key={note.id} className="group flex items-center gap-3 px-4 py-3.5 hover:bg-paper-2">
+                  <div key={note.id} className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-paper-2">
                     {isRenaming ? (
                       <form
                         onSubmit={(e) => {
@@ -267,33 +289,27 @@ export default function NotesPage() {
                         </Button>
                       </form>
                     ) : (
-                      <Link href={`/notes/${note.id}`} className="min-w-0 flex-1">
+                      <Link href={`/notes/${note.id}`} className="min-w-0 flex-1 rounded-sm focus-visible:outline-2 focus-visible:outline-focus">
                         <span className="block truncate text-print">{note.title || t('untitled')}</span>
                         {note.plainText && <span className="mt-0.5 block truncate text-sm text-muted">{note.plainText}</span>}
+                        {!!note.tags?.length && <span className="mt-1.5 flex flex-wrap gap-1">{note.tags.slice(0, 3).map(({ tag }) => <Badge key={tag.id} tone="neutral">{tag.name}</Badge>)}{note.tags.length > 3 && <Badge tone="neutral">+{note.tags.length - 3}</Badge>}</span>}
                       </Link>
                     )}
 
                     {!isRenaming && (
                       <div className="flex shrink-0 items-center gap-3">
-                        {!selectedNotebookId && (
-                          <span className="hidden text-xs text-muted sm:inline">{notebookName}</span>
-                        )}
-                        <div className="hidden gap-1 md:flex">
-                          {note.tags?.map(({ tag }) => (
-                            <Badge key={tag.id} tone="neutral">
-                              {tag.name}
-                            </Badge>
-                          ))}
+                        <div className="hidden text-end text-xs text-muted sm:block">
+                          {!activeNotebookId && <p className="max-w-32 truncate">{notebookName}</p>}
+                          <p className="mt-1">{t('updated', { time: formatRelativeTime(note.updatedAt, locale) })}</p>
                         </div>
-                        <span className="hidden text-xs text-muted lg:inline">{t('updated', { time: formatRelativeTime(note.updatedAt, locale) })}</span>
-                        <div className="flex gap-1 opacity-0 group-hover:opacity-100">
-                          <Button type="button" variant="ghost" onClick={() => startRenaming(note)}>
-                            {t('rename')}
-                          </Button>
-                          <Button type="button" variant="destructive" onClick={() => confirmDeleteNote(note)}>
-                            {t('delete')}
-                          </Button>
-                        </div>
+                        <OverflowMenu
+                          label={t('noteActions', { title: note.title || t('untitled') })}
+                          className="md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                          items={[
+                            { label: t('rename'), onClick: () => startRenaming(note) },
+                            { label: t('delete'), onClick: () => confirmDeleteNote(note), destructive: true },
+                          ]}
+                        />
                       </div>
                     )}
                   </div>
@@ -301,8 +317,9 @@ export default function NotesPage() {
               })}
               {sortedNotes?.length === 0 && (
                 <div className="px-4 py-8 text-center text-sm text-muted">
-                  <p>{hasActiveFilters ? t('emptyFiltered') : t('empty')}</p>
-                  {hasActiveFilters && (
+                  <p>{activeNotebookId && !tagFilter ? t('emptyNotebook') : hasActiveFilters ? t('emptyFiltered') : t('empty')}</p>
+                  {!tagFilter && <Button type="button" variant="accent" className="mt-3" onClick={() => createNote.mutate()} disabled={createNote.isPending}>{t('newNote')}</Button>}
+                  {tagFilter && (
                     <button
                       type="button"
                       onClick={() => {

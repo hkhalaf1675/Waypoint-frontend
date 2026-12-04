@@ -15,8 +15,9 @@ export default function TodosPage() {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [dueAt, setDueAt] = useState('');
+  const [filter, setFilter] = useState<'all' | 'open' | 'done'>('all');
 
-  const { data: todos, isLoading } = useQuery<Todo[]>({
+  const { data: todos, isLoading, isError } = useQuery<Todo[]>({
     queryKey: ['todos'],
     queryFn: () => apiFetch<Todo[]>('/todos'),
   });
@@ -51,42 +52,101 @@ export default function TodosPage() {
     }
   }
 
+  const visibleTodos = (todos ?? []).filter((todo) =>
+    filter === 'all' || (filter === 'done' ? todo.done : !todo.done),
+  );
+  const now = new Date();
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const dayEnd = dayStart + 24 * 60 * 60 * 1000;
+  const openTodos = (todos ?? []).filter((todo) => !todo.done);
+  const overdueCount = openTodos.filter((todo) => todo.dueAt && new Date(todo.dueAt).getTime() < dayStart).length;
+  const dueTodayCount = openTodos.filter((todo) => todo.dueAt && new Date(todo.dueAt).getTime() >= dayStart && new Date(todo.dueAt).getTime() < dayEnd).length;
+  const completedCount = (todos ?? []).filter((todo) => todo.done).length;
+
   return (
     <div className="max-w-2xl">
       <PageHeader title={t('title')} />
+
+      {!isLoading && !isError && (todos?.length ?? 0) > 0 && (
+        <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label={t('summaryLabel')}>
+          <Card className="p-4">
+            <p className="text-sm text-muted">{t('overdue')}</p>
+            <p className="mt-1 font-display text-2xl text-ink">{overdueCount}</p>
+          </Card>
+          <Card className="p-4">
+            <p className="text-sm text-muted">{t('dueToday')}</p>
+            <p className="mt-1 font-display text-2xl text-ink">{dueTodayCount}</p>
+          </Card>
+          <Card className="p-4">
+            <p className="text-sm text-muted">{t('completed')}</p>
+            <p className="mt-1 font-display text-2xl text-ink">{completedCount}</p>
+          </Card>
+        </div>
+      )}
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (title.trim()) createTodo.mutate();
         }}
-        className="mt-6 flex gap-2"
+        className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap"
       >
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t('placeholder')}
+          aria-label={t('placeholder')}
           className="min-w-0 flex-1"
         />
         <Input
           type="datetime-local"
+          aria-label={t('dueDateLabel')}
           value={dueAt}
           onChange={(e) => setDueAt(e.target.value)}
-          className="w-56 shrink-0"
+          className="w-full sm:w-56 sm:shrink-0"
         />
         <Button type="submit" variant="primary" disabled={createTodo.isPending}>
           {t('add')}
         </Button>
       </form>
 
-      {isLoading ? (
+      <p className="mt-2 min-h-5 text-sm text-muted" role="status" aria-live="polite">
+        {createTodo.isSuccess || toggleDone.isSuccess || removeTodo.isSuccess ? t('actionSaved') : ''}
+      </p>
+      {(createTodo.isError || toggleDone.isError || removeTodo.isError) && (
+        <p className="mt-2 text-sm text-error" role="alert">{t('actionFailed')}</p>
+      )}
+
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={t('filterLabel')}>
+        {([
+          { key: 'all', label: t('filterAll') },
+          { key: 'open', label: t('filterOpen') },
+          { key: 'done', label: t('filterDone') },
+        ] as const).map(({ key, label }) => (
+          <Button
+            key={key}
+            type="button"
+            variant={filter === key ? 'outline' : 'ghost'}
+            aria-pressed={filter === key}
+            className="min-h-10 px-3"
+            onClick={() => setFilter(key)}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
+
+      {isError ? (
+        <p className="mt-6 text-sm text-error" role="alert">{t('loadError')}</p>
+      ) : isLoading ? (
         <p className="mt-6 text-sm text-muted">{t('loading')}</p>
       ) : (
         <Card className="mt-6 divide-y divide-rule">
-          {todos?.map((todo) => (
+          {visibleTodos.map((todo) => (
             <div key={todo.id} className="flex items-center gap-3 px-4 py-3.5">
               <input
                 type="checkbox"
+                aria-label={t('markDoneLabel', { title: todo.title })}
                 checked={todo.done}
                 onChange={(e) => toggleDone.mutate({ id: todo.id, done: e.target.checked })}
                 className="h-4 w-4 accent-[var(--color-accent)]"
@@ -105,13 +165,20 @@ export default function TodosPage() {
                   </p>
                 )}
               </div>
-              <Button type="button" variant="destructive" onClick={() => confirmRemove(todo)}>
+              <Button type="button" variant="destructive" className="min-h-10 px-3" aria-label={t('removeLabel', { title: todo.title })} onClick={() => confirmRemove(todo)}>
                 {t('remove')}
               </Button>
             </div>
           ))}
-          {todos?.length === 0 && (
-            <p className="px-4 py-8 text-center text-sm text-muted">{t('empty')}</p>
+          {visibleTodos.length === 0 && (
+            <div className="px-4 py-8 text-center">
+              <p className="text-sm text-muted">{todos?.length ? t('noMatches') : t('empty')}</p>
+              {!todos?.length && (
+                <button type="button" className="mt-2 text-sm text-print underline underline-offset-4 hover:text-accent-2" onClick={() => document.querySelector<HTMLInputElement>('input[aria-label]')?.focus()}>
+                  {t('firstTask')}
+                </button>
+              )}
+            </div>
           )}
         </Card>
       )}

@@ -56,7 +56,7 @@ export function OverflowMenu({ label, items, className = '' }: OverflowMenuProps
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="rounded-[var(--radius-input)] px-1.5 py-1 text-muted hover:bg-paper-2 hover:text-print focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
+        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-input)] px-1.5 py-1 text-muted hover:bg-paper-2 hover:text-print focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
       >
         &#8942;
       </button>

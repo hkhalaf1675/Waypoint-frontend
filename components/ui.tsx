@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, LabelHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, LabelHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
 import { twMerge } from 'tailwind-merge';
 
 const BUTTON_BASE =
@@ -43,9 +43,10 @@ export function FieldError({ children }: { children?: ReactNode }) {
   return <p className="mt-1.5 text-sm text-accent-2">{children}</p>;
 }
 
-export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
+export function Card({ className = '', children, ...props }: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   return (
     <div
+      {...props}
       className={twMerge(
         'rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] text-print shadow-[var(--edge-stock),var(--cast-stock)]',
         className,

@@ -16,6 +16,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const loginSchema = z.object({
     email: z.string().email(),
@@ -46,15 +47,18 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
           <div>
             <Label htmlFor="email">{t('email')}</Label>
-            <Input id="email" type="email" className="mt-1.5" {...register('email')} />
+            <Input id="email" type="email" autoComplete="email" className="mt-1.5" {...register('email')} />
             <FieldError>{errors.email?.message}</FieldError>
           </div>
           <div>
             <Label htmlFor="password">{t('password')}</Label>
-            <Input id="password" type="password" className="mt-1.5" {...register('password')} />
+            <div className="mt-1.5 flex gap-2">
+              <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" className="min-w-0 flex-1" {...register('password')} />
+              <Button type="button" variant="ghost" className="min-h-11 px-3 text-sm" aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? tLogin('hidePassword') : tLogin('showPassword')}</Button>
+            </div>
             <FieldError>{errors.password?.message}</FieldError>
           </div>
-          <FieldError>{serverError}</FieldError>
+          <div role="alert"><FieldError>{serverError}</FieldError></div>
           <Button type="submit" variant="accent" disabled={isSubmitting} className="w-full">
             {isSubmitting ? tLogin('submitting') : tLogin('submit')}
           </Button>

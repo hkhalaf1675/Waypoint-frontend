@@ -40,7 +40,7 @@ export default function BillingPage() {
           <div className="flex items-center justify-between">
             <p className="font-display text-xl text-ink">{subscription.plan}</p>
             <Badge tone={subscription.status === 'active' ? 'success' : 'warning'}>
-              {subscription.status}
+              {t(`status_${subscription.status}`)}
             </Badge>
           </div>
           {subscription.currentPeriodEnd && (
@@ -55,10 +55,13 @@ export default function BillingPage() {
           <Button variant="outline" className="mt-6" onClick={() => portal.mutate()}>
             {t('manage')}
           </Button>
+          <p className="mt-3 text-sm text-muted">{t('portalDisclosure')}</p>
+          {portal.isError && <FieldError>{t('portalError')}</FieldError>}
         </Card>
       ) : (
         <Card className="mt-6 p-6">
           <p className="text-muted">{t('noSubscription')}</p>
+          <p className="mt-2 text-sm text-muted">{t('checkoutDisclosure')}</p>
           <Button
             variant="accent"
             className="mt-5"

@@ -33,6 +33,7 @@ export default function ProfilePage() {
           <Label htmlFor="displayName">{t('displayName')}</Label>
           <Input
             id="displayName"
+            autoComplete="name"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             className="mt-1.5"
@@ -41,7 +42,8 @@ export default function ProfilePage() {
         <Button type="submit" variant="accent" disabled={updateProfile.isPending}>
           {t('save')}
         </Button>
-        {updateProfile.isSuccess && <p className="text-sm text-success">{t('saved')}</p>}
+        {updateProfile.isSuccess && <p className="text-sm text-success" role="status" aria-live="polite">{t('saved')}</p>}
+        {updateProfile.isError && <p className="text-sm text-error" role="alert">{t('saveError')}</p>}
       </form>
     </div>
   );

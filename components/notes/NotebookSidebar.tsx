@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { Notebook } from '@/lib/api-types';
-import { Button, Input } from '@/components/ui';
+import { Button, Input, Select } from '@/components/ui';
 import { useConfirm } from '@/components/confirm-dialog';
 import { OverflowMenu } from '@/components/notes/OverflowMenu';
 
@@ -41,13 +41,15 @@ export interface NotebookSidebarProps {
 
 export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, noteCountsByNotebookId }: NotebookSidebarProps) {
   const t = useTranslations('notebooks');
+  const tCommon = useTranslations('common');
   const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
 
-  const { data: notebooks, isLoading } = useQuery<Notebook[]>({
+  const { data: notebooks, isLoading, isError, refetch } = useQuery<Notebook[]>({
     queryKey: ['notebooks'],
     queryFn: () => apiFetch<Notebook[]>('/notebooks'),
   });
@@ -56,6 +58,7 @@ export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, 
     mutationFn: () => apiFetch<Notebook>('/notebooks', { method: 'POST', body: { name } }),
     onSuccess: (notebook) => {
       setName('');
+      setShowCreate(false);
       queryClient.invalidateQueries({ queryKey: ['notebooks'] });
       onSelect(notebook.id);
     },
@@ -90,11 +93,42 @@ export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, 
   }
 
   return (
-    <nav className="w-56 shrink-0">
+    <nav aria-label={t('navigation')} className="w-full min-w-0 shrink-0 md:w-56">
+      <div className="mb-2 flex items-center justify-between md:hidden">
+        <label htmlFor="mobile-notebook-select" className="text-xs font-medium uppercase tracking-wide text-muted">{t('navigation')}</label>
+        <button type="button" onClick={() => setShowCreate((value) => !value)} aria-expanded={showCreate} className="min-h-10 rounded-[var(--radius-input)] px-3 text-sm text-print underline underline-offset-4 hover:text-accent-2 focus-visible:outline-2 focus-visible:outline-focus">+ {t('addNotebook')}</button>
+      </div>
+      <Select id="mobile-notebook-select" className="mb-2 md:hidden" value={selectedNotebookId ?? ''} onChange={(event) => onSelect(event.target.value || null)} aria-label={t('navigation')}>
+        <option value="">{t('allNotes')} ({totalNoteCount ?? 0})</option>
+        {notebooks?.map((notebook) => <option key={notebook.id} value={notebook.id}>{notebook.name} ({noteCountsByNotebookId?.get(notebook.id) ?? 0})</option>)}
+      </Select>
+      <div className={showCreate ? 'block' : 'hidden'}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim()) createNotebook.mutate();
+          }}
+          className="mb-3 flex gap-1.5"
+        >
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t('placeholder')}
+            aria-label={t('placeholder')}
+            className="min-h-10 min-w-0 flex-1 py-1.5 text-sm"
+            autoFocus
+          />
+          <Button type="submit" variant="outline" className="min-h-10 px-3 text-xs" disabled={createNotebook.isPending || !name.trim()}>
+            {t('create')}
+          </Button>
+          <Button type="button" variant="ghost" className="min-h-10 px-2 text-xs" onClick={() => { setShowCreate(false); setName(''); }}>{t('cancel')}</Button>
+        </form>
+      </div>
       <button
         type="button"
         onClick={() => onSelect(null)}
-        className={`flex w-full items-center justify-between gap-2 rounded-[var(--radius-input)] px-3 py-2 text-left text-sm ${
+        aria-pressed={selectedNotebookId === null}
+        className={`hidden w-full items-center justify-between gap-2 rounded-[var(--radius-input)] px-3 py-2 text-left text-sm md:flex ${
           selectedNotebookId === null ? 'bg-paper-2 font-medium text-print' : 'text-muted hover:text-print'
         }`}
       >
@@ -105,26 +139,21 @@ export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, 
         {totalNoteCount !== undefined && <span className="shrink-0 text-xs text-muted">{totalNoteCount}</span>}
       </button>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (name.trim()) createNotebook.mutate();
-        }}
-        className="mt-3 flex gap-1.5"
-      >
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t('placeholder')}
-          className="min-h-9 min-w-0 flex-1 py-1.5 text-sm"
-        />
-        <Button type="submit" variant="outline" className="min-h-9 px-3 text-xs" disabled={createNotebook.isPending}>
-          {t('create')}
-        </Button>
-      </form>
+      <div className="mb-1 mt-4 hidden items-center justify-between md:flex">
+        <h2 className="px-3 text-xs font-medium uppercase tracking-wide text-muted">{t('notebooks')}</h2>
+        <button type="button" onClick={() => setShowCreate((value) => !value)} aria-label={t('addNotebook')} aria-expanded={showCreate} className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-[var(--radius-input)] text-muted hover:bg-paper-2 hover:text-print focus-visible:outline-2 focus-visible:outline-focus">+</button>
+      </div>
+
+      {(isError || createNotebook.isError || renameNotebook.isError || removeNotebook.isError) && (
+        <p className="mt-2 text-sm text-error" role="alert">{tCommon('actionFailed')}</p>
+      )}
 
       {isLoading ? (
-        <p className="mt-3 text-sm text-muted">{t('loading')}</p>
+        <div className="mt-3 space-y-2" role="status" aria-label={t('loading')}>
+          {[0, 1, 2].map((item) => <div key={item} className="h-9 animate-pulse rounded-[var(--radius-input)] bg-paper-3" />)}
+        </div>
+      ) : isError ? (
+        <button type="button" onClick={() => void refetch()} className="mt-3 text-sm text-print underline underline-offset-4">{t('retry')}</button>
       ) : (
         <ul className="mt-2 space-y-0.5">
           {notebooks?.map((notebook) => (
@@ -159,6 +188,7 @@ export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, 
                   <button
                     type="button"
                     onClick={() => onSelect(notebook.id)}
+                    aria-pressed={selectedNotebookId === notebook.id}
                     className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
                   >
                     <span className="flex min-w-0 items-center gap-2 truncate">

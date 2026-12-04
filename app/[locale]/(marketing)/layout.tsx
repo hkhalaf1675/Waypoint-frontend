@@ -10,12 +10,15 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-full flex-col">
+      <a href="#marketing-content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[var(--z-tooltip)] focus:rounded-[var(--radius-input)] focus:bg-cotton focus:px-4 focus:py-2 focus:text-print focus:shadow-[var(--cast-stock)]">
+        {t('skipToContent')}
+      </a>
       <header className="sticky top-[var(--space-md)] z-[var(--z-sticky-nav)] px-[var(--gutter)]">
-        <nav className="container flex items-center justify-between gap-6 rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] px-6 py-3 shadow-[var(--edge-stock),var(--cast-stock)]">
+        <nav aria-label={t('marketingNavigation')} className="container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] px-4 py-3 shadow-[var(--edge-stock),var(--cast-stock)] sm:px-6">
           <Link href="/" className="font-display text-lg text-print">
             {t('brand')}
           </Link>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-6">
             <Link href="/pricing" className="text-sm text-muted hover:text-print">
               {t('pricing')}
             </Link>
@@ -32,7 +35,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </div>
         </nav>
       </header>
-      <main className="flex-1">{children}</main>
+      <main id="marketing-content" className="flex-1">{children}</main>
       <footer className="border-t border-rule py-16 text-center">
         <p className="font-display text-2xl text-ink">{t('brand')}</p>
         <p className="mt-3 text-sm text-muted">{tMarketing('footer')}</p>

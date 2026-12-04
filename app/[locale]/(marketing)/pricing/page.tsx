@@ -23,6 +23,7 @@ export default function PricingPage() {
         >
           {t('cta')}
         </Link>
+        <p className="mt-4 text-sm text-muted">{t('checkoutDisclosure')}</p>
       </Card>
     </div>
   );
