@@ -119,7 +119,18 @@
     "due": "الاستحقاق",
     "remove": "إزالة",
     "removeConfirm": "إزالة \"{title}\"؟",
-    "empty": "لا شيء بعد."
+    "empty": "لا شيء بعد.",
+    "topicsLabel": "المواضيع",
+    "addTopic": "إضافة موضوع",
+    "topicNamePlaceholder": "اسم الموضوع",
+    "createTopic": "إنشاء",
+    "renameTopic": "إعادة التسمية",
+    "deleteTopic": "حذف",
+    "deleteTopicConfirm": "حذف الموضوع \"{name}\"؟ ستصبح مهامه بلا تصنيف، ولن تُحذف.",
+    "noTopic": "بلا موضوع",
+    "topicFieldLabel": "موضوع {title}",
+    "save": "حفظ",
+    "cancel": "إلغاء"
   },
   "calendar": {
     "eyebrow": "السجلّ 02",

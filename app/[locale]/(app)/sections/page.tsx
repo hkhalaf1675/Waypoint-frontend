@@ -47,10 +47,13 @@ export default function SectionsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
 
-  const { data: sections, isLoading, isError } = useQuery<Section[]>({
+  const { data: allSections, isLoading, isError } = useQuery<Section[]>({
     queryKey: ['sections'],
     queryFn: () => apiFetch<Section[]>('/sections'),
   });
+  // Todo topics are also Section rows (kind: 'todo'), managed from the Todos page --
+  // keep this list focused on custom/finance sections only.
+  const sections = allSections?.filter((section) => section.kind === 'custom' || section.kind === 'finance');
 
   const createSection = useMutation({
     mutationFn: async () => {

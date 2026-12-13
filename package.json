@@ -6,7 +6,8 @@
     "dev": "next dev -p 8122",
     "build": "next build",
     "start": "next start -p 8122",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@blocknote/core": "^0.57.0",

@@ -119,7 +119,18 @@
     "due": "Due",
     "remove": "Remove",
     "removeConfirm": "Remove \"{title}\"?",
-    "empty": "Nothing yet."
+    "empty": "Nothing yet.",
+    "topicsLabel": "Topics",
+    "addTopic": "Add topic",
+    "topicNamePlaceholder": "Topic name",
+    "createTopic": "Create",
+    "renameTopic": "Rename",
+    "deleteTopic": "Delete",
+    "deleteTopicConfirm": "Delete topic \"{name}\"? Its tasks will become unfiled, not deleted.",
+    "noTopic": "No topic",
+    "topicFieldLabel": "Topic for {title}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "calendar": {
     "eyebrow": "Ledger 02",
