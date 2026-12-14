@@ -91,6 +91,8 @@ export interface Notebook {
   icon: string | null;
   position: number;
   boardColumns: BoardColumn[] | null;
+  unassignedColumnName: string | null;
+  unassignedColumnHidden: boolean;
   createdAt: string;
   updatedAt: string;
 }

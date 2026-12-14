@@ -48,11 +48,31 @@ export function Card({ className = '', children, ...props }: HTMLAttributes<HTML
     <div
       {...props}
       className={twMerge(
-        'rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] text-print shadow-[var(--edge-stock),var(--cast-stock)]',
+        'rounded-[var(--radius-stock)] border border-rule bg-cotton text-print shadow-[0_8px_24px_-18px_oklch(32%_0.03_50_/_0.35)]',
         className,
       )}
     >
       {children}
+    </div>
+  );
+}
+
+export function EmptyState({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="empty-state">
+      <div className="empty-state-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" className="h-12 w-12">
+          <circle cx="24" cy="24" r="20" stroke="currentColor" strokeOpacity=".2" />
+          <path d="m12.5 34 8.5-9 7 3.5L36 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="12.5" cy="34" r="2.5" fill="var(--color-accent)" />
+          <circle cx="36" cy="16" r="3" fill="var(--color-accent-2)" />
+          <path d="M31.5 16H36v4.5" stroke="var(--color-accent-2)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
+      <div className="min-w-0">
+        <p className="font-medium text-print">{children}</p>
+        {action && <div className="mt-3">{action}</div>}
+      </div>
     </div>
   );
 }

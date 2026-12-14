@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { Section, Todo } from '@/lib/api-types';
-import { Badge, Button, Card, Input, PageHeader, Select } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Input, PageHeader, Select } from '@/components/ui';
 import { LtrDate } from '@/components/ltr-date';
 import { useConfirm } from '@/components/confirm-dialog';
 
@@ -134,7 +134,7 @@ export default function TodosPage() {
   function renderTodoRow(todo: Todo) {
     const isOverdue = !todo.done && !!todo.dueAt && new Date(todo.dueAt).getTime() < dayStart;
     return (
-      <div key={todo.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:flex-nowrap">
+      <div key={todo.id} className="app-list-row flex flex-wrap items-center gap-3 px-4 py-3.5 sm:flex-nowrap">
         <input
           type="checkbox"
           aria-label={t('markDoneLabel', { title: todo.title })}
@@ -182,7 +182,7 @@ export default function TodosPage() {
   const hasTodos = !isLoading && !isError && (todos?.length ?? 0) > 0;
 
   return (
-    <div className="max-w-5xl">
+    <div className="app-workspace max-w-6xl">
       <PageHeader title={t('title')} />
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[272px_minmax(0,1fr)] lg:items-start lg:gap-8">
@@ -346,14 +346,13 @@ export default function TodosPage() {
             <p className="mt-6 text-sm text-muted">{t('loading')}</p>
           ) : visibleTodos.length === 0 ? (
             <Card className="mt-6">
-              <div className="px-4 py-8 text-center">
-                <p className="text-sm text-muted">{todos?.length ? t('noMatches') : t('empty')}</p>
-                {!todos?.length && (
-                  <button type="button" className="mt-2 text-sm text-print underline underline-offset-4 hover:text-accent-2" onClick={() => document.querySelector<HTMLInputElement>('input[aria-label]')?.focus()}>
-                    {t('firstTask')}
-                  </button>
-                )}
-              </div>
+              <EmptyState action={!todos?.length && (
+                <button type="button" className="text-sm text-accent-2 underline underline-offset-4 hover:text-ink" onClick={() => document.querySelector<HTMLInputElement>('input[aria-label]')?.focus()}>
+                  {t('firstTask')}
+                </button>
+              )}>
+                {todos?.length ? t('noMatches') : t('empty')}
+              </EmptyState>
             </Card>
           ) : (
             <Card className="mt-6 divide-y divide-rule">

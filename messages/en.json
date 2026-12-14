@@ -360,6 +360,8 @@
     "delete": "Delete",
     "save": "Save",
     "deleteColumnConfirm": "Delete column \"{name}\"? Its notes become unsorted.",
+    "deleteUnassignedConfirm": "Hide the \"{name}\" column? It reappears automatically if a note ends up unsorted again.",
+    "deleteUnassignedBlocked": "Move or file these notes elsewhere first -- the unsorted column can't be hidden while it still holds notes.",
     "untitled": "Untitled",
     "columnActions": "Column actions",
     "emptyColumn": "No notes here yet.",

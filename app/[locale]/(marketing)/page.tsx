@@ -33,14 +33,14 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="relative lg:col-span-5">
+        <div className="hero-art relative lg:col-span-5">
           <Image
             src="/hallmark/capture-ledger.png"
             alt={t('ledgerPreviewAlt')}
             width={1200}
             height={900}
             sizes="(min-width: 1024px) 42vw, 100vw"
-            className="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover object-top outline outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] shadow-[var(--cast-stock-lift)]"
+            className="hero-image aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover object-top outline outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] shadow-[var(--cast-stock-lift)] transition-transform duration-500 ease-[var(--ease-out)] hover:scale-[1.01]"
           />
           <Image
             src="/hallmark/capture-todos.png"
@@ -48,14 +48,14 @@ export default function HomePage() {
             width={1200}
             height={900}
             sizes="(min-width: 640px) 20vw, 0px"
-            className="absolute -bottom-8 -left-8 hidden aspect-[4/3] w-2/5 rounded-[var(--radius-card)] object-cover object-top outline outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] shadow-[var(--cast-stock-lift)] sm:block"
+            className="hero-art-secondary absolute -bottom-8 -left-8 hidden aspect-[4/3] w-2/5 rounded-[var(--radius-card)] object-cover object-top outline outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] shadow-[var(--cast-stock-lift)] sm:block"
           />
         </div>
       </section>
 
       <section className="container divide-y divide-rule border-t border-rule py-[var(--section-gap-s)]">
         {entries.map((entry) => (
-          <div key={entry.num} className="grid gap-4 py-10 lg:grid-cols-12 lg:items-center">
+          <div key={entry.num} className="marketing-row grid gap-4 py-10 lg:grid-cols-12 lg:items-center">
             <h2 className="text-title lg:col-span-4">{entry.title}</h2>
             <div className="lg:col-span-7 lg:col-start-6">
               <p className="text-muted">{entry.copy}</p>

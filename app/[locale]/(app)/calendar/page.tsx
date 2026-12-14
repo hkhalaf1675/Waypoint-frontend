@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { CalendarOccurrence } from '@/lib/api-types';
-import { Button, Card, Input, PageHeader } from '@/components/ui';
+import { Button, Card, EmptyState, Input, PageHeader } from '@/components/ui';
 import { LtrDate, LtrDateRange } from '@/components/ltr-date';
 import { useConfirm } from '@/components/confirm-dialog';
 
@@ -101,7 +101,7 @@ export default function CalendarPage() {
   );
 
   return (
-    <div className="max-w-2xl">
+    <div className="app-workspace max-w-7xl">
       <PageHeader
         title={t('title')}
         description={
@@ -192,9 +192,9 @@ export default function CalendarPage() {
       ) : isLoading ? (
         <p className="mt-6 text-sm text-muted">{t('loading')}</p>
       ) : (
-          view === 'week' ? <Card className="mt-6 divide-y divide-rule">
-          {sorted.map(({ event, occursAt }) => (
-            <div key={`${event.id}-${occursAt}`} className="flex items-center gap-3 px-4 py-3.5">
+          view === 'week' ? <Card className={`mt-6 ${sorted.length ? 'divide-y divide-rule' : 'max-w-2xl'}`}>
+          {sorted.length === 0 ? <EmptyState>{t('empty')}</EmptyState> : sorted.map(({ event, occursAt }) => (
+            <div key={`${event.id}-${occursAt}`} className="app-list-row flex items-center gap-3 px-4 py-3.5">
               <div className="flex-1">
                 <p className="text-print">{event.title}</p>
                 <p className="font-outlier text-sm text-muted">
@@ -209,9 +209,6 @@ export default function CalendarPage() {
               </Button>
             </div>
           ))}
-          {sorted.length === 0 && (
-            <p className="px-4 py-8 text-center text-sm text-muted">{t('empty')}</p>
-          )}
           </Card> : <div className="mt-6 overflow-hidden rounded-[var(--radius-card)] border border-rule bg-paper">
             <div className="grid grid-cols-7 border-b border-rule bg-paper-2">
               {weekdays.map((day, index) => <p key={`${day}-${index}`} className="px-1 py-2 text-center text-xs text-muted">{day}</p>)}
@@ -221,7 +218,7 @@ export default function CalendarPage() {
                 const dayKey = localDateValue(day);
                 const dayEvents = occurrencesByDay.get(dayKey) ?? [];
                 const inMonth = day.getMonth() === anchorDate.getMonth();
-                return <button key={dayKey} type="button" onClick={() => { setAnchorDate(day); setView('week'); }} className={`min-h-20 border-b border-e border-rule p-1 text-start hover:bg-paper-2 sm:min-h-24 ${inMonth ? 'text-print' : 'text-muted'}`} aria-label={t('openDay', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(day) })}>
+                return <button key={dayKey} type="button" onClick={() => { setAnchorDate(day); setView('week'); }} className={`min-h-20 border-b border-e border-rule p-1 text-start transition-colors duration-[var(--dur-short)] hover:bg-paper-2 sm:min-h-24 ${inMonth ? 'text-print' : 'text-muted'}`} aria-label={t('openDay', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(day) })}>
                   <span className="font-outlier text-xs">{new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(day)}</span>
                   {dayEvents.slice(0, 2).map(({ event }, index) => <span key={`${event.id}-${index}`} className="mt-1 block truncate rounded bg-paper-3 px-1 py-0.5 text-[10px]">{event.title}</span>)}
                   {dayEvents.length > 2 && <span className="block text-[10px] text-muted">{t('moreEvents', { count: dayEvents.length - 2 })}</span>}

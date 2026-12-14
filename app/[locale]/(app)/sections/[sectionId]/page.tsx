@@ -279,7 +279,7 @@ export default function SectionDetailPage() {
   if (!section) return <p className="text-sm text-muted">{t('loading')}</p>;
 
   return (
-    <div className="max-w-4xl">
+    <div className="app-workspace max-w-6xl">
       {editingSection ? (
         <form
           onSubmit={(e) => {

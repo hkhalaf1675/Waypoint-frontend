@@ -14,15 +14,16 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         {t('skipToContent')}
       </a>
       <header className="sticky top-[var(--space-md)] z-[var(--z-sticky-nav)] px-[var(--gutter)]">
-        <nav aria-label={t('marketingNavigation')} className="container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] px-4 py-3 shadow-[var(--edge-stock),var(--cast-stock)] sm:px-6">
-          <Link href="/" className="font-display text-lg text-print">
+          <nav aria-label={t('marketingNavigation')} className="container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[var(--radius-stock)] border border-rule bg-cotton px-4 py-3 shadow-[var(--edge-stock),var(--cast-stock)] sm:px-6">
+          <Link href="/" className="group/brand flex items-center gap-2.5 font-display text-lg text-print">
+            <span aria-hidden="true" className="brand-mark"><span /></span>
             {t('brand')}
           </Link>
           <div className="flex flex-wrap items-center gap-3 sm:gap-6">
-            <Link href="/pricing" className="text-sm text-muted hover:text-print">
+            <Link href="/pricing" className="marketing-nav-link text-sm text-muted">
               {t('pricing')}
             </Link>
-            <Link href="/login" className="text-sm text-muted hover:text-print">
+            <Link href="/login" className="marketing-nav-link text-sm text-muted">
               {t('login')}
             </Link>
             <Link

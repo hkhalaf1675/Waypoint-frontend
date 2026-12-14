@@ -48,6 +48,7 @@ export function BoardView({ notebookId, tagFilter = '', sortBy = 'updatedAt' }: 
   const queryClient = useQueryClient();
   const [newColumnName, setNewColumnName] = useState('');
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
+  const [unassignedBlocked, setUnassignedBlocked] = useState(false);
 
   const { data: notebook, isLoading: notebookLoading, isError: notebookError, refetch: refetchNotebook } = useQuery<Notebook>({
     queryKey: ['notebook', notebookId],
@@ -71,6 +72,15 @@ export function BoardView({ notebookId, tagFilter = '', sortBy = 'updatedAt' }: 
       queryClient.setQueryData(['notebook', notebookId], updated);
       queryClient.invalidateQueries({ queryKey: ['notes', notebookId] });
     },
+  });
+
+  // Separate from updateColumns: the unassigned bucket isn't an entry in boardColumns
+  // (it's just notes with boardColumnId: null), so its label/visibility are plain
+  // Notebook fields instead.
+  const updateUnassigned = useMutation({
+    mutationFn: (body: { unassignedColumnName?: string; unassignedColumnHidden?: boolean }) =>
+      apiFetch<Notebook>(`/notebooks/${notebookId}`, { method: 'PATCH', body }),
+    onSuccess: (updated) => queryClient.setQueryData(['notebook', notebookId], updated),
   });
 
   const moveNote = useMutation({
@@ -129,6 +139,22 @@ export function BoardView({ notebookId, tagFilter = '', sortBy = 'updatedAt' }: 
     }
   }
 
+  function renameUnassigned(name: string) {
+    setUnassignedBlocked(false);
+    updateUnassigned.mutate({ unassignedColumnName: name });
+  }
+
+  async function removeUnassigned(name: string, noteCount: number) {
+    if (noteCount > 0) {
+      setUnassignedBlocked(true);
+      return;
+    }
+    setUnassignedBlocked(false);
+    if (await confirm(t('deleteUnassignedConfirm', { name }))) {
+      updateUnassigned.mutate({ unassignedColumnHidden: true });
+    }
+  }
+
   const boardNotes = [...(notes ?? [])]
     .filter((note) => !tagFilter || note.tags?.some(({ tag }) => tag.id === tagFilter))
     .sort((a, b) => sortBy === 'title' ? a.title.localeCompare(b.title, locale) : sortBy === 'createdAt' ? new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
@@ -150,12 +176,19 @@ export function BoardView({ notebookId, tagFilter = '', sortBy = 'updatedAt' }: 
   }
 
   const activeNote = activeNoteId ? boardNotes.find((n) => n.id === activeNoteId) : undefined;
+  const unassignedNotes = notesIn(null);
+  const unassignedName = notebook.unassignedColumnName || t('unassigned');
+  // The persisted hide flag only sticks while the bucket is actually empty -- notes
+  // always need somewhere to land, so it reappears the moment one ends up here again
+  // (e.g. another column gets deleted and prunes its notes' boardColumnId to null).
+  const unassignedHidden = notebook.unassignedColumnHidden && unassignedNotes.length === 0;
 
   return (
     <div>
-      {(updateColumns.isError || moveNote.isError || createNote.isError) && (
+      {(updateColumns.isError || moveNote.isError || createNote.isError || updateUnassigned.isError) && (
         <p className="mb-3 text-sm text-error" role="alert">{tCommon('actionFailed')}</p>
       )}
+      {unassignedBlocked && <p className="mb-3 text-sm text-error" role="alert">{t('deleteUnassignedBlocked')}</p>}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -182,16 +215,20 @@ export function BoardView({ notebookId, tagFilter = '', sortBy = 'updatedAt' }: 
         onDragEnd={handleDragEnd}
       >
         <div className="flex gap-4 overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-focus" role="region" aria-label={t('boardRegion')} tabIndex={0}>
-          <BoardColumnView
-            id={UNASSIGNED_COLUMN}
-            name={t('unassigned')}
-            notes={notesIn(null)}
-            columns={columns}
-            currentColumnId={null}
-            loading={notesLoading}
-            onMoveNote={(noteId, boardColumnId) => moveNote.mutate({ noteId, boardColumnId })}
-            onCreateNote={() => createNote.mutate(null)}
-          />
+          {!unassignedHidden && (
+            <BoardColumnView
+              id={UNASSIGNED_COLUMN}
+              name={unassignedName}
+              notes={unassignedNotes}
+              columns={columns}
+              currentColumnId={null}
+              loading={notesLoading}
+              onMoveNote={(noteId, boardColumnId) => moveNote.mutate({ noteId, boardColumnId })}
+              onRename={renameUnassigned}
+              onDelete={() => removeUnassigned(unassignedName, unassignedNotes.length)}
+              onCreateNote={() => createNote.mutate(null)}
+            />
+          )}
           {columns.map((column) => (
             <BoardColumnView
               key={column.id}

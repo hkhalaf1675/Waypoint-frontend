@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { FieldType, Section } from '@/lib/api-types';
 import { Link } from '@/i18n/navigation';
-import { Button, Card, Input, PageHeader, Select } from '@/components/ui';
+import { Button, Card, EmptyState, Input, PageHeader, Select } from '@/components/ui';
 import { useConfirm } from '@/components/confirm-dialog';
 
 type SectionTemplate = 'blank' | 'reading' | 'watchlist' | 'trades' | 'finance';
@@ -104,7 +104,7 @@ export default function SectionsPage() {
   }
 
   return (
-    <div className="max-w-2xl">
+    <div className="app-workspace max-w-5xl">
       <PageHeader title={t('title')} description={t('description')} />
 
       <form
@@ -206,7 +206,7 @@ export default function SectionsPage() {
                 </Button>
               </form>
             ) : (
-              <div key={section.id} className="flex flex-wrap items-center gap-2 px-4 py-3.5 sm:flex-nowrap sm:gap-3">
+              <div key={section.id} className="app-list-row flex flex-wrap items-center gap-2 px-4 py-3.5 sm:flex-nowrap sm:gap-3">
                 <Link href={`/sections/${section.id}`} className="flex-1 text-print hover:underline">
                   {section.name}
                 </Link>
@@ -229,7 +229,7 @@ export default function SectionsPage() {
               </div>
             ),
           )}
-          {sections?.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted">{t('empty')}</p>}
+          {sections?.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
         </Card>
       )}
     </div>

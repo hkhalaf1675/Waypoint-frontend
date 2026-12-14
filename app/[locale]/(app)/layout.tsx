@@ -10,10 +10,10 @@ const PRIMARY_NAV = [
   { href: '/todos', key: 'todos', icon: 'todos' },
   { href: '/calendar', key: 'calendar', icon: 'calendar' },
   { href: '/notes', key: 'notes', icon: 'notes' },
+  { href: '/sections', key: 'sections', icon: 'sections' },
 ] as const;
-const WORKSPACE_NAV = [{ href: '/sections', key: 'sections', icon: 'sections' }] as const;
 
-function NavIcon({ kind }: { kind: (typeof PRIMARY_NAV)[number]['icon'] | (typeof WORKSPACE_NAV)[number]['icon'] }) {
+function NavIcon({ kind }: { kind: (typeof PRIMARY_NAV)[number]['icon'] }) {
   const paths = {
     todos: <><rect x="3" y="3" width="18" height="18" rx="4" /><path d="m7 12 3 3 7-7" /></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
@@ -60,7 +60,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </a>
       <aside className={`flex shrink-0 flex-col border-b border-rule bg-paper-2 px-4 py-4 transition-[width] md:border-b-0 md:border-r md:px-5 md:py-6 rtl:md:border-r-0 rtl:md:border-l ${sidebarCollapsed ? 'md:w-20' : 'md:w-60'}`}>
         <div className="flex items-center justify-between gap-2">
-          <Link href="/todos" className={`font-display text-xl text-ink ${sidebarCollapsed ? 'md:sr-only' : ''}`}>
+          <Link href="/todos" className={`group/brand flex items-center gap-2.5 font-display text-xl text-ink ${sidebarCollapsed ? 'md:sr-only' : ''}`}>
+            <span aria-hidden="true" className="brand-mark"><span /></span>
             {t('brand')}
           </Link>
           <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-expanded={!sidebarCollapsed} aria-label={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')} title={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')} className="hidden min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-input)] text-muted hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-focus md:inline-flex">
@@ -70,12 +71,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <nav aria-label={t('mainNavigation')} className="mt-3 flex gap-1 overflow-x-auto md:mt-8 md:flex-col md:overflow-visible">
           {PRIMARY_NAV.map((item) => <NavItem key={item.href} item={item} active={pathname.startsWith(item.href)} collapsed={sidebarCollapsed} label={t(item.key)} />)}
         </nav>
-        <div className="mt-3 md:mt-6">
-          <p className={`mb-1 px-3 text-xs font-medium uppercase tracking-wide text-muted ${sidebarCollapsed ? 'md:sr-only' : ''}`}>{t('workspace')}</p>
-          <nav aria-label={t('workspace')} className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
-            {WORKSPACE_NAV.map((item) => <NavItem key={item.href} item={item} active={pathname.startsWith(item.href)} collapsed={sidebarCollapsed} label={t(item.key)} />)}
-          </nav>
-        </div>
         <div className={`mt-2 flex items-center justify-between gap-2 border-t border-rule pt-2 md:mt-auto md:block md:space-y-3 md:pt-4 ${sidebarCollapsed ? 'md:items-center' : ''}`}>
           <LanguageSwitcher className="md:mb-3" />
           <details className="relative md:hidden">
@@ -119,7 +114,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
-      <main id="main-content" className="min-w-0 flex-1 overflow-y-auto p-4 md:p-10">{children}</main>
+      <main id="main-content" className="min-w-0 flex-1 overflow-y-auto p-4 md:p-10">
+        <div key={pathname} className="app-page-enter">{children}</div>
+      </main>
     </div>
   );
 }
@@ -131,8 +128,8 @@ function NavItem({ item, active, collapsed, label }: {
   label: string;
 }) {
   return (
-    <Link href={item.href} aria-current={active ? 'page' : undefined} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined} className={`group flex shrink-0 items-center gap-2 rounded-[var(--radius-input)] px-3 py-2 text-sm transition-colors duration-[var(--dur-short)] focus-visible:outline-2 focus-visible:outline-focus md:gap-3 ${collapsed ? 'md:justify-center md:px-2' : ''} ${active ? 'bg-board text-board-type' : 'text-muted hover:bg-paper-3 hover:text-ink'}`}>
-      <NavIcon kind={item.icon} />
+    <Link href={item.href} aria-current={active ? 'page' : undefined} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined} className={`group flex shrink-0 items-center gap-2 rounded-[var(--radius-input)] px-3 py-2 text-sm transition-[color,background-color,transform] duration-[var(--dur-short)] ease-[var(--ease-out)] hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-focus md:gap-3 rtl:hover:-translate-x-0.5 ${collapsed ? 'md:justify-center md:px-2' : ''} ${active ? 'bg-board text-board-type' : 'text-muted hover:bg-paper-3 hover:text-ink'}`}>
+      <span className="nav-item-icon"><NavIcon kind={item.icon} /></span>
       <span className={collapsed ? 'md:sr-only' : ''}>{label}</span>
     </Link>
   );

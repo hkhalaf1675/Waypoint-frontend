@@ -12,7 +12,7 @@ export default function BillingPage() {
 
   const { data: subscription, isLoading } = useQuery<Subscription | null>({
     queryKey: ['billing', 'subscription'],
-    queryFn: () => apiFetch<Subscription | null>('/billing/subscription'),
+    queryFn: async () => (await apiFetch<Subscription | null>('/billing/subscription')) ?? null,
   });
 
   const checkout = useMutation({

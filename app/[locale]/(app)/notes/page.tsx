@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { Note, Notebook, NoteTag } from '@/lib/api-types';
 import { useRouter, Link } from '@/i18n/navigation';
-import { Badge, Button, Card, Input, PageHeader, Select } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Input, PageHeader, Select } from '@/components/ui';
 import { useConfirm } from '@/components/confirm-dialog';
 import { NotebookSidebar } from '@/components/notes/NotebookSidebar';
 import { BoardView } from '@/components/notes/BoardView';
@@ -316,9 +316,10 @@ export default function NotesPage() {
                 );
               })}
               {sortedNotes?.length === 0 && (
-                <div className="px-4 py-8 text-center text-sm text-muted">
-                  <p>{activeNotebookId && !tagFilter ? t('emptyNotebook') : hasActiveFilters ? t('emptyFiltered') : t('empty')}</p>
-                  {!tagFilter && <Button type="button" variant="accent" className="mt-3" onClick={() => createNote.mutate()} disabled={createNote.isPending}>{t('newNote')}</Button>}
+                <div className="px-4">
+                  <EmptyState action={!tagFilter && <Button type="button" variant="accent" onClick={() => createNote.mutate()} disabled={createNote.isPending}>{t('newNote')}</Button>}>
+                    {activeNotebookId && !tagFilter ? t('emptyNotebook') : hasActiveFilters ? t('emptyFiltered') : t('empty')}
+                  </EmptyState>
                   {tagFilter && (
                     <button
                       type="button"
@@ -326,7 +327,7 @@ export default function NotesPage() {
                         setSelectedNotebookId(null);
                         setTagFilter('');
                       }}
-                      className="mt-2 underline underline-offset-4 hover:text-print"
+                      className="mb-5 text-sm underline underline-offset-4 hover:text-print"
                     >
                       {t('clearFilters')}
                     </button>

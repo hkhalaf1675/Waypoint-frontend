@@ -166,7 +166,7 @@ export default function NoteDetailPage() {
   }
 
   return (
-    <div className="note-detail mx-auto max-w-4xl">
+    <div className="note-detail mx-auto max-w-6xl">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <Link
           href="/notes"

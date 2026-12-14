@@ -23,3 +23,102 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 /* photographs: muted sepia=8 */
 [data-slot] > img { filter: saturate(0.65) contrast(0.97) sepia(0.08); }
+
+/* Small, quick movements give the interface a little life while keeping the
+   paper-and-ink feel. Each route uses one entrance treatment; hover motion is
+   limited to elements that are already interactive. */
+@keyframes waypoint-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes waypoint-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(0.25deg); }
+}
+.page-enter { animation: waypoint-enter 520ms var(--ease-out) both; }
+.app-page-enter { animation: waypoint-enter 320ms var(--ease-out) both; }
+.hero-art { animation: waypoint-enter 700ms var(--ease-out) 100ms both; }
+.hero-art-secondary { animation: waypoint-enter 700ms var(--ease-out) 220ms both; }
+.marketing-row { transition: background-color var(--dur-short) var(--ease-out); }
+.marketing-row img {
+  transition: transform 520ms var(--ease-out), box-shadow 520ms var(--ease-out);
+}
+.marketing-row:hover img { transform: translateY(-4px) scale(1.008); box-shadow: var(--cast-stock-lift); }
+.marketing-nav-link { transition: color var(--dur-short) var(--ease-out); }
+.marketing-nav-link:hover { color: var(--color-accent-2); }
+.brand-mark {
+  position: relative;
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 52%, var(--color-rule));
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--color-accent) 17%, var(--color-cotton));
+  transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+.brand-mark::before, .brand-mark::after, .brand-mark span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+  content: "";
+}
+.brand-mark::before { transform: translate(-5px, 4px); opacity: .6; }
+.brand-mark span { transform: translate(4px, -4px); }
+.brand-mark::after { width: 11px; height: 1.5px; transform: rotate(-48deg); border-radius: 2px; background: var(--color-accent-2); }
+.group\/brand:hover .brand-mark { transform: rotate(-8deg) scale(1.06); background: color-mix(in oklab, var(--color-accent) 28%, var(--color-cotton)); }
+.nav-item-icon { transition: transform var(--dur-short) var(--ease-out); }
+.group:hover .nav-item-icon { transform: scale(1.08); }
+.app-workspace { width: 100%; }
+.app-list-row { animation: waypoint-enter 400ms var(--ease-out) both; transition: background-color var(--dur-short) var(--ease-out); }
+.app-list-row:nth-of-type(2) { animation-delay: 35ms; }
+.app-list-row:nth-of-type(3) { animation-delay: 70ms; }
+.app-list-row:nth-of-type(4) { animation-delay: 105ms; }
+.app-list-row:nth-of-type(5) { animation-delay: 140ms; }
+.app-list-row:hover { background-color: color-mix(in oklab, var(--color-accent) 5%, var(--color-cotton)); }
+.app-workspace > :is(form, [role="status"]) { transition: box-shadow var(--dur-short) var(--ease-out); }
+#main-content {
+  background: radial-gradient(ellipse at 96% 0%, color-mix(in oklab, var(--color-accent) 9%, transparent), transparent 38rem), var(--color-paper);
+}
+.empty-state {
+  display: flex;
+  min-height: 168px;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 28px;
+  color: var(--color-muted);
+  background: radial-gradient(ellipse at 22% 50%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 24rem);
+}
+.empty-state-mark {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 24%, var(--color-rule));
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--color-accent) 12%, var(--color-cotton));
+  color: var(--color-accent-2);
+  animation: empty-mark-breathe 4.5s ease-in-out infinite;
+}
+@keyframes empty-mark-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.note-detail, .note-writing-area, .note-editor, .note-editor .bn-container, .note-editor .bn-editor {
+  min-width: 0;
+  max-width: 100%;
+}
+.note-editor .bn-editor { width: 100%; }
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  .hero-art-secondary { animation: waypoint-enter 700ms var(--ease-out) 220ms both, waypoint-drift 6s ease-in-out 1.2s infinite; }
+}
+@media (max-width: 40rem) {
+  .empty-state { min-height: 144px; justify-content: flex-start; gap: 14px; padding: 20px; }
+  .empty-state-mark { width: 52px; height: 52px; border-radius: 16px; }
+  .empty-state-mark svg { width: 40px; height: 40px; }
+}
