@@ -14,34 +14,41 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --color-error: oklch(52% 0.19 27);
-  --color-success: oklch(50% 0.12 150);
-  --color-paper: oklch(97% 0.006 55);
-  --color-paper-2: oklch(94.5% 0.007 55);
-  --color-paper-3: oklch(91.5% 0.009 55);
-  --color-ink: oklch(21% 0.012 38);
-  --color-ink-2: oklch(29% 0.013 40);
-  --color-muted: oklch(47% 0.013 45);
-  --color-rule: oklch(87% 0.009 55);
-  --color-rule-2: oklch(81% 0.011 55);
-  --color-accent: oklch(74% 0.125 30);
-  --color-accent-ink: oklch(21% 0.012 38);
-  --color-accent-2: oklch(54% 0.165 29);
-  --color-focus: oklch(54% 0.17 30);
-  --color-cotton: oklch(98.8% 0.0045 80);
-  --color-desk: oklch(94.3% 0.008 64);
-  --color-print: oklch(23% 0.012 38);
-  --color-board: oklch(22% 0.011 40);
-  --color-board-type: oklch(96.5% 0.006 70);
-  --color-paid: oklch(55.5% 0.15 33);
+  --color-error: #B42318;
+  --color-error-strong: #8F1D14;
+  --color-error-soft: #FCE9E7;
+  --color-success: #356B45;
+  --color-success-soft: #EAF2EB;
+  --color-warning: #8A5A18;
+  --color-warning-soft: #F6EFE2;
+  --color-info: #42647A;
+  --color-info-soft: #EAF0F3;
+  --color-paper: #F7F6F2;
+  --color-paper-2: #F0EFEA;
+  --color-paper-3: #E8E6DF;
+  --color-ink: #242522;
+  --color-ink-2: #41433D;
+  --color-muted: #686B63;
+  --color-rule: #E8E6DF;
+  --color-rule-2: #D5D3CA;
+  --color-control-border: #8F9088;
+  --color-accent: #78836A;
+  --color-accent-ink: #FFFFFF;
+  --color-accent-2: #536349;
+  --color-focus: #536349;
+  --color-cotton: #FFFFFF;
+  --color-print: #242522;
+  --color-board: #30332C;
+  --color-board-type: #FFFFFF;
   --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-display);
   --font-outlier: "Geist Mono", ui-monospace, monospace;
   --radius-card: 8px;
   --radius-input: 6px;
   --radius-pill: 999px;
-  --radius-stock: 8px;
-  --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
+  --shadow-subtle: 0 1px 2px rgb(36 37 34 / 5%);
+  --shadow-raised: 0 4px 12px rgb(36 37 34 / 8%);
+  --shadow-outline: 0 0 0 1px var(--color-rule);
   --tracking-display: -0.03em;
 }
 :root {
@@ -73,25 +80,16 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
-  --tex-cotton: url("cotton.svg");
-  --tex-desk: url("felt.svg");
-  --shade: 32% 0.03 50;
-  --lit: 100% 0.005 80;
-  --deep: 7% 0.01 40;
   --rule-hair: 1px;
-  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
-  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3);
-  --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
-  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
   --display-weight: 600;
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
 
-/* BlockNote (the Notes module's rich editor) themed onto Coral: overrides the
+/* BlockNote (the Notes module's rich editor) themed onto the Waypoint palette: overrides the
    library's own `.bn-root` variables rather than its shipped light/dark skin.
    Highlight/text-color swatches are left at BlockNote's defaults -- those are a
-   deliberate fixed palette (like Notion's), not chrome that needs to match Coral. */
+   deliberate fixed palette (like Notion's), not chrome that needs to match Waypoint. */
 .note-editor .bn-root {
   --bn-font-family: var(--font-body);
   --bn-border: var(--color-rule);
@@ -103,16 +101,16 @@
   --bn-colors-menu-text: var(--color-print);
   --bn-colors-hovered-background: var(--color-paper-2);
   --bn-colors-hovered-text: var(--color-print);
-  --bn-colors-selected-background: var(--color-accent);
+  --bn-colors-selected-background: var(--color-accent-2);
   --bn-colors-selected-text: var(--color-accent-ink);
   --bn-colors-disabled-background: var(--color-paper-3);
   --bn-colors-disabled-text: var(--color-muted);
   --bn-colors-side-menu: var(--color-muted);
   --bn-colors-tooltip-background: var(--color-board);
   --bn-colors-tooltip-text: var(--color-board-type);
-  --bn-colors-shadow: oklch(var(--shade) / 0.3);
-  --bn-shadow-light: var(--shadow-card);
-  --bn-shadow-medium: var(--cast-stock);
+  --bn-colors-shadow: rgb(36 37 34 / 12%);
+  --bn-shadow-light: var(--shadow-subtle);
+  --bn-shadow-medium: var(--shadow-subtle);
 }
 
 /* Sticky formatting toolbar: `NoteEditor` renders `.note-toolbar` as a `children`
@@ -141,8 +139,8 @@
 .note-toolbar .bn-formatting-toolbar {
   width: 100%;
   justify-content: flex-start;
-  gap: 3px;
-  padding: 8px 10px;
+  gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-sm);
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -164,7 +162,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: var(--space-sm) var(--space-md);
   border-bottom: 1px solid var(--color-rule);
   background: var(--color-paper);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
@@ -179,10 +177,10 @@
 }
 .note-action-button {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 40px;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-input);
   background: var(--color-cotton);
@@ -201,9 +199,9 @@
 }
 .note-toolbar .bn-formatting-toolbar button,
 .note-toolbar .bn-formatting-toolbar [role="button"] {
-  min-width: 38px;
-  min-height: 38px;
-  border-radius: 5px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: var(--radius-input);
 }
 .note-toolbar .bn-formatting-toolbar button[aria-label] {
   position: relative;
@@ -216,9 +214,9 @@
   inset-inline-start: 50%;
   width: max-content;
   max-width: 14rem;
-  padding: 5px 8px;
+  padding: var(--space-2xs) var(--space-xs);
   transform: translateX(-50%);
-  border-radius: 4px;
+  border-radius: var(--radius-input);
   background: var(--color-board);
   color: var(--color-board-type);
   content: attr(aria-label);

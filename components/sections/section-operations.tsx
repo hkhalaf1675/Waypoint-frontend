@@ -168,7 +168,7 @@ export function SectionOperations({ section, entries }: { section: Section; entr
               <button onClick={() => startEdit(op)} className="text-sm text-muted hover:text-ink">
                 {t('edit')}
               </button>
-              <button onClick={() => remove(op)} className="text-sm text-muted hover:text-accent-2">
+              <button onClick={() => remove(op)} className="text-sm text-error underline-offset-4 hover:underline">
                 {t('delete')}
               </button>
             </div>

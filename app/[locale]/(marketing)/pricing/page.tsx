@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { Badge, Card } from '@/components/ui';
+import { Badge, buttonClassName, Card } from '@/components/ui';
 
 export default function PricingPage() {
   const t = useTranslations('marketing.pricing');
@@ -19,7 +19,7 @@ export default function PricingPage() {
         <p className="lead mt-4 text-muted">{t('description')}</p>
         <Link
           href="/signup"
-          className="mt-8 inline-flex min-h-12 items-center justify-center rounded-[var(--radius-stock)] bg-board px-6 text-sm font-medium text-board-type shadow-[var(--cast-stock)] [text-shadow:0_-0.75px_0_var(--color-ink)] transition-transform duration-[var(--dur-short)] ease-[var(--ease-out)] hover:-translate-y-px hover:shadow-[var(--cast-stock-lift)] active:translate-y-px"
+          className={buttonClassName('primary', 'mt-8 px-5')}
         >
           {t('cta')}
         </Link>

@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { Note, Notebook, NoteTag } from '@/lib/api-types';
 import { useRouter, Link } from '@/i18n/navigation';
-import { Badge, Button, Card, EmptyState, Input, PageHeader, Select } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Feedback, Input, PageHeader, Select } from '@/components/ui';
 import { useConfirm } from '@/components/confirm-dialog';
 import { NotebookSidebar } from '@/components/notes/NotebookSidebar';
 import { BoardView } from '@/components/notes/BoardView';
@@ -174,7 +174,7 @@ export default function NotesPage() {
         />
 
         {(createNote.isError || renameNote.isError || deleteNote.isError) && (
-          <p className="mt-3 text-sm text-error" role="alert">{tCommon('actionFailed')}</p>
+          <Feedback tone="error" className="mt-3">{tCommon('actionFailed')}</Feedback>
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -256,7 +256,7 @@ export default function NotesPage() {
             <div className="flex flex-col items-start gap-2" role="alert"><p className="text-sm text-error">{tCommon('actionFailed')}</p><Button type="button" variant="outline" onClick={() => void refetch()}>{t('retry')}</Button></div>
           ) : isLoading ? (
             <div className="space-y-2" role="status" aria-label={t('loading')}>
-              {[0, 1, 2, 3].map((item) => <div key={item} className="h-16 animate-pulse rounded-[var(--radius-stock)] bg-paper-2" />)}
+              {[0, 1, 2, 3].map((item) => <div key={item} className="h-16 animate-pulse rounded-[var(--radius-card)] bg-paper-2" />)}
             </div>
           ) : (
             <Card className="divide-y divide-rule" aria-label={t('listLabel')}>

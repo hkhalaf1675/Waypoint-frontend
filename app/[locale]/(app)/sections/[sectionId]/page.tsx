@@ -14,7 +14,7 @@ import { useSectionSchema } from '@/lib/sections/use-section-schema';
 import { FieldInput, optionsToString } from '@/lib/sections/field-input';
 import { FINANCE_RESERVED_KEYS } from '@/lib/sections/finance';
 import { FIELD_AGGREGATES, computeFieldAggregate, type FieldAggregate } from '@/lib/sections/aggregate';
-import { DATE_FILTER_PRESETS, filterEntriesByDate, type DateFilter, type DateFilterPreset } from '@/lib/sections/date-filter';
+import { DATE_FILTER_PRESETS, filterEntriesByDate, type DateFilter } from '@/lib/sections/date-filter';
 import { Badge, Button, Card, FieldError, Input, Label, PageHeader, Select } from '@/components/ui';
 import { LtrDate } from '@/components/ltr-date';
 import { FinanceEntriesView } from '@/components/sections/finance-entries-view';
@@ -428,7 +428,7 @@ export default function SectionDetailPage() {
               <Button type="button" variant="ghost" onClick={() => setShowAddField(false)}>
                 {t('cancel')}
               </Button>
-              <Button type="submit" variant="accent" className="min-h-9 px-3 py-1.5 text-sm">
+              <Button type="submit" variant="accent" className="min-h-10 px-3 text-sm">
                 {t('addFieldSubmit')}
               </Button>
             </div>
@@ -565,7 +565,7 @@ export default function SectionDetailPage() {
               ) : (
                 <button
                   onClick={() => confirmDeleteField(field)}
-                  className="text-sm text-muted hover:text-accent-2"
+                  className="text-sm text-error underline-offset-4 hover:underline"
                 >
                   {t('delete')}
                 </button>
@@ -649,7 +649,7 @@ export default function SectionDetailPage() {
                 </div>
               ) : (
                 <Card className="mt-4 overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="data-table w-full text-sm">
                     <thead>
                       <tr className="border-b border-rule text-left">
                         {fields.map((f) => (
@@ -700,7 +700,7 @@ export default function SectionDetailPage() {
                                 {renderEntryValue(f, entry)}
                               </td>
                             ))}
-                            <td className="whitespace-nowrap px-4 py-2.5 text-right">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-end">
                               <button
                                 onClick={() => startEditEntry(entry)}
                                 className="text-sm text-muted hover:text-ink"
@@ -709,7 +709,7 @@ export default function SectionDetailPage() {
                               </button>
                               <button
                                 onClick={() => confirmDeleteEntry(entry.id)}
-                                className="ms-3 text-sm text-muted hover:text-accent-2"
+                                className="ms-3 text-sm text-error underline-offset-4 hover:underline"
                               >
                                 {t('delete')}
                               </button>

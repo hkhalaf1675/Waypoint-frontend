@@ -1,11 +1,7 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
-
-const BTN_INK =
-  'rounded-[var(--radius-stock)] bg-board px-6 py-3 text-sm text-board-type shadow-[var(--cast-stock)] [text-shadow:0_-0.75px_0_var(--color-ink)] transition-transform duration-[var(--dur-short)] hover:-translate-y-px';
-const BTN_CARD =
-  'rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] px-6 py-3 text-sm text-print shadow-[var(--edge-stock),var(--cast-stock)] [text-shadow:0.5px_0.75px_0_var(--color-cotton)] transition-transform duration-[var(--dur-short)] hover:-translate-y-px';
+import { buttonClassName } from '@/components/ui';
 
 export default function HomePage() {
   const t = useTranslations('marketing.home');
@@ -25,10 +21,10 @@ export default function HomePage() {
           </h1>
           <p className="lead mt-5 max-w-lg text-muted">{t('description')}</p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/signup" className={BTN_INK}>
+            <Link href="/signup" className={buttonClassName('primary', 'px-5')}>
               {t('getStarted')}
             </Link>
-            <Link href="/pricing" className={BTN_CARD}>
+            <Link href="/pricing" className={buttonClassName('outline', 'px-5')}>
               {t('seePricing')}
             </Link>
           </div>
@@ -40,7 +36,7 @@ export default function HomePage() {
             width={1200}
             height={900}
             sizes="(min-width: 1024px) 42vw, 100vw"
-            className="hero-image aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover object-top outline outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] shadow-[var(--cast-stock-lift)] transition-transform duration-500 ease-[var(--ease-out)] hover:scale-[1.01]"
+            className="hero-image aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover object-top outline outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] shadow-[var(--shadow-raised)] transition-transform duration-500 ease-[var(--ease-out)] hover:scale-[1.01]"
           />
           <Image
             src="/hallmark/capture-todos.png"
@@ -48,7 +44,7 @@ export default function HomePage() {
             width={1200}
             height={900}
             sizes="(min-width: 640px) 20vw, 0px"
-            className="hero-art-secondary absolute -bottom-8 -left-8 hidden aspect-[4/3] w-2/5 rounded-[var(--radius-card)] object-cover object-top outline outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] shadow-[var(--cast-stock-lift)] sm:block"
+            className="hero-art-secondary absolute -bottom-8 -left-8 hidden aspect-[4/3] w-2/5 rounded-[var(--radius-card)] object-cover object-top outline outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] shadow-[var(--shadow-raised)] sm:block"
           />
         </div>
       </section>
@@ -63,7 +59,7 @@ export default function HomePage() {
                 {t('viewPreview', { feature: entry.title })}
               </a>
             </div>
-            <Image src={entry.image} alt={entry.alt} width={1200} height={900} className="mt-2 aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover object-top shadow-[var(--cast-stock)] lg:col-span-8 lg:col-start-5" />
+            <Image src={entry.image} alt={entry.alt} width={1200} height={900} className="mt-2 aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover object-top shadow-[var(--shadow-subtle)] lg:col-span-8 lg:col-start-5" />
           </div>
         ))}
       </section>
@@ -73,7 +69,7 @@ export default function HomePage() {
           <p className="text-section max-w-md text-ink">
             {t('titlePre')} {t('titleAnd')} {t('titlePost')}
           </p>
-          <Link href="/signup" className={BTN_INK}>
+          <Link href="/signup" className={buttonClassName('primary', 'px-5')}>
             {t('getStarted')}
           </Link>
         </div>

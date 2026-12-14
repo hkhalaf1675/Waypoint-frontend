@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { CalendarOccurrence } from '@/lib/api-types';
-import { Button, Card, EmptyState, Input, PageHeader } from '@/components/ui';
+import { Button, Card, EmptyState, Feedback, Input, PageHeader, Select } from '@/components/ui';
 import { LtrDate, LtrDateRange } from '@/components/ltr-date';
 import { useConfirm } from '@/components/confirm-dialog';
 
@@ -110,11 +110,11 @@ export default function CalendarPage() {
         action={
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="calendar-jump">{t('jumpToDate')}</label>
-            <input id="calendar-jump" type="date" value={localDateValue(anchorDate)} onChange={(e) => { if (e.target.value) { const [year, month, day] = e.target.value.split('-').map(Number); setAnchorDate(new Date(year, month - 1, day)); } }} className="min-h-10 rounded-[var(--radius-input)] border border-rule bg-paper px-2 text-sm text-print" />
+            <Input id="calendar-jump" type="date" value={localDateValue(anchorDate)} onChange={(e) => { if (e.target.value) { const [year, month, day] = e.target.value.split('-').map(Number); setAnchorDate(new Date(year, month - 1, day)); } }} className="min-h-10 w-auto bg-cotton px-2" />
             <Button
               variant="outline"
               aria-label={view === 'week' ? t('previousWeekLabel') : t('previousMonthLabel')}
-              className="min-h-9 px-3 text-sm"
+              className="min-h-10 px-3 text-sm"
               onClick={() => setAnchorDate((d) => view === 'week' ? addDays(d, -7) : new Date(d.getFullYear(), d.getMonth() - 1, 1))}
             >
               {t('prev')}
@@ -122,17 +122,17 @@ export default function CalendarPage() {
             <Button
               variant="outline"
               aria-label={view === 'week' ? t('nextWeekLabel') : t('nextMonthLabel')}
-              className="min-h-9 px-3 text-sm"
+              className="min-h-10 px-3 text-sm"
               onClick={() => setAnchorDate((d) => view === 'week' ? addDays(d, 7) : new Date(d.getFullYear(), d.getMonth() + 1, 1))}
             >
               {t('next')}
             </Button>
-            <Button variant="ghost" className="min-h-9 px-3 text-sm" onClick={() => setAnchorDate(new Date())}>
+            <Button variant="ghost" className="min-h-10 px-3 text-sm" onClick={() => setAnchorDate(new Date())}>
               {t('today')}
             </Button>
             <div className="ms-auto flex rounded-[var(--radius-input)] border border-rule p-0.5" role="group" aria-label={t('viewLabel')}>
-              <Button type="button" variant={view === 'week' ? 'outline' : 'ghost'} aria-pressed={view === 'week'} className="min-h-9 px-3 text-sm" onClick={() => setView('week')}>{t('week')}</Button>
-              <Button type="button" variant={view === 'month' ? 'outline' : 'ghost'} aria-pressed={view === 'month'} className="min-h-9 px-3 text-sm" onClick={() => setView('month')}>{t('month')}</Button>
+              <Button type="button" variant={view === 'week' ? 'outline' : 'ghost'} aria-pressed={view === 'week'} className="min-h-10 px-3 text-sm" onClick={() => setView('week')}>{t('week')}</Button>
+              <Button type="button" variant={view === 'month' ? 'outline' : 'ghost'} aria-pressed={view === 'month'} className="min-h-10 px-3 text-sm" onClick={() => setView('month')}>{t('month')}</Button>
             </div>
           </div>
         }
@@ -153,20 +153,20 @@ export default function CalendarPage() {
           className="min-w-0 flex-1"
         />
         <label className="sr-only" htmlFor="calendar-repeat">{t('repeatLabel')}</label>
-        <select id="calendar-repeat" className="min-h-11 rounded-[var(--radius-input)] border border-rule bg-paper px-3 text-sm text-print" value={repeat} onChange={(e) => setRepeat(e.target.value as typeof repeat)}>
+        <Select id="calendar-repeat" value={repeat} onChange={(e) => setRepeat(e.target.value as typeof repeat)}>
           <option value="none">{t('repeatNone')}</option>
           <option value="DAILY">{t('repeatDaily')}</option>
           <option value="WEEKLY">{t('repeatWeekly')}</option>
           <option value="MONTHLY">{t('repeatMonthly')}</option>
-        </select>
+        </Select>
         <label className="sr-only" htmlFor="calendar-reminder">{t('reminderLabel')}</label>
-        <select id="calendar-reminder" className="min-h-11 rounded-[var(--radius-input)] border border-rule bg-paper px-3 text-sm text-print" value={reminder} onChange={(e) => setReminder(e.target.value)}>
+        <Select id="calendar-reminder" value={reminder} onChange={(e) => setReminder(e.target.value)}>
           <option value="none">{t('reminderNone')}</option>
           <option value="5">{t('reminder5')}</option>
           <option value="15">{t('reminder15')}</option>
           <option value="60">{t('reminder60')}</option>
           <option value="1440">{t('reminder1440')}</option>
-        </select>
+        </Select>
         <Input
           type="datetime-local"
           aria-label={t('dateTimeLabel')}
@@ -180,15 +180,15 @@ export default function CalendarPage() {
       </form>
       {repeat !== 'none' && <p className="mt-2 text-xs text-muted">{t('recurringReminderNote')}</p>}
 
-      <p className="mt-2 min-h-5 text-sm text-muted" role="status" aria-live="polite">
+      <Feedback tone="success" className="mt-2 min-h-5">
         {createEvent.isSuccess || removeEvent.isSuccess ? t('actionSaved') : ''}
-      </p>
+      </Feedback>
       {(createEvent.isError || removeEvent.isError) && (
-        <p className="mt-2 text-sm text-error" role="alert">{t('actionFailed')}</p>
+        <Feedback tone="error" className="mt-2">{t('actionFailed')}</Feedback>
       )}
 
       {isError ? (
-        <p className="mt-6 text-sm text-error" role="alert">{t('loadError')}</p>
+        <Feedback tone="error" className="mt-6">{t('loadError')}</Feedback>
       ) : isLoading ? (
         <p className="mt-6 text-sm text-muted">{t('loading')}</p>
       ) : (
@@ -216,10 +216,11 @@ export default function CalendarPage() {
             <div className="grid grid-cols-7">
               {rangeDays.map((day) => {
                 const dayKey = localDateValue(day);
+                const isToday = dayKey === localDateValue(new Date());
                 const dayEvents = occurrencesByDay.get(dayKey) ?? [];
                 const inMonth = day.getMonth() === anchorDate.getMonth();
                 return <button key={dayKey} type="button" onClick={() => { setAnchorDate(day); setView('week'); }} className={`min-h-20 border-b border-e border-rule p-1 text-start transition-colors duration-[var(--dur-short)] hover:bg-paper-2 sm:min-h-24 ${inMonth ? 'text-print' : 'text-muted'}`} aria-label={t('openDay', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(day) })}>
-                  <span className="font-outlier text-xs">{new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(day)}</span>
+                  <span className={`inline-flex min-w-6 items-center justify-center rounded-full px-1 font-outlier text-xs ${isToday ? 'bg-accent-2 text-accent-ink font-medium' : ''}`}>{new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(day)}</span>
                   {dayEvents.slice(0, 2).map(({ event }, index) => <span key={`${event.id}-${index}`} className="mt-1 block truncate rounded bg-paper-3 px-1 py-0.5 text-[10px]">{event.title}</span>)}
                   {dayEvents.length > 2 && <span className="block text-[10px] text-muted">{t('moreEvents', { count: dayEvents.length - 2 })}</span>}
                 </button>;

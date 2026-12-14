@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/auth/use-session';
-import { Button, Input, Label, PageHeader } from '@/components/ui';
+import { Button, Feedback, Input, Label, PageHeader } from '@/components/ui';
 
 export default function ProfilePage() {
   const t = useTranslations('profile');
@@ -42,8 +42,8 @@ export default function ProfilePage() {
         <Button type="submit" variant="accent" disabled={updateProfile.isPending}>
           {t('save')}
         </Button>
-        {updateProfile.isSuccess && <p className="text-sm text-success" role="status" aria-live="polite">{t('saved')}</p>}
-        {updateProfile.isError && <p className="text-sm text-error" role="alert">{t('saveError')}</p>}
+        {updateProfile.isSuccess && <Feedback tone="success">{t('saved')}</Feedback>}
+        {updateProfile.isError && <Feedback tone="error">{t('saveError')}</Feedback>}
       </form>
     </div>
   );

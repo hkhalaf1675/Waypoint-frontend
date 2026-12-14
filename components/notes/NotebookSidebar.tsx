@@ -141,7 +141,7 @@ export function NotebookSidebar({ selectedNotebookId, onSelect, totalNoteCount, 
 
       <div className="mb-1 mt-4 hidden items-center justify-between md:flex">
         <h2 className="px-3 text-xs font-medium uppercase tracking-wide text-muted">{t('notebooks')}</h2>
-        <button type="button" onClick={() => setShowCreate((value) => !value)} aria-label={t('addNotebook')} aria-expanded={showCreate} className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-[var(--radius-input)] text-muted hover:bg-paper-2 hover:text-print focus-visible:outline-2 focus-visible:outline-focus">+</button>
+        <button type="button" onClick={() => setShowCreate((value) => !value)} aria-label={t('addNotebook')} aria-expanded={showCreate} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-input)] text-muted hover:bg-paper-2 hover:text-print focus-visible:outline-2 focus-visible:outline-focus">+</button>
       </div>
 
       {(isError || createNotebook.isError || renameNotebook.isError || removeNotebook.isError) && (

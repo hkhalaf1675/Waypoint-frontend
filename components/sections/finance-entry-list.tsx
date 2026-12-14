@@ -136,7 +136,7 @@ export function FinanceEntryList({
               <button onClick={() => startEdit(entry)} className="text-sm text-muted hover:text-ink">
                 {tDetail('edit')}
               </button>
-              <button onClick={() => confirmDeleteEntry(entry.id)} className="text-sm text-muted hover:text-accent-2">
+              <button onClick={() => confirmDeleteEntry(entry.id)} className="text-sm text-error underline-offset-4 hover:underline">
                 {tDetail('delete')}
               </button>
             </div>

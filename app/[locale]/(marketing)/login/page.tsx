@@ -47,18 +47,18 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
           <div>
             <Label htmlFor="email">{t('email')}</Label>
-            <Input id="email" type="email" autoComplete="email" className="mt-1.5" {...register('email')} />
-            <FieldError>{errors.email?.message}</FieldError>
+            <Input id="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} className="mt-1.5" {...register('email')} />
+            <FieldError id="email-error">{errors.email?.message}</FieldError>
           </div>
           <div>
             <Label htmlFor="password">{t('password')}</Label>
             <div className="mt-1.5 flex gap-2">
-              <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" className="min-w-0 flex-1" {...register('password')} />
+              <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'password-error' : undefined} className="min-w-0 flex-1" {...register('password')} />
               <Button type="button" variant="ghost" className="min-h-11 px-3 text-sm" aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? tLogin('hidePassword') : tLogin('showPassword')}</Button>
             </div>
-            <FieldError>{errors.password?.message}</FieldError>
+            <FieldError id="password-error">{errors.password?.message}</FieldError>
           </div>
-          <div role="alert"><FieldError>{serverError}</FieldError></div>
+          <FieldError>{serverError}</FieldError>
           <Button type="submit" variant="accent" disabled={isSubmitting} className="w-full">
             {isSubmitting ? tLogin('submitting') : tLogin('submit')}
           </Button>

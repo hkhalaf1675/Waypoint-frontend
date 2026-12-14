@@ -14,9 +14,7 @@ type ConfirmFn = (message: string) => Promise<boolean>;
 const ConfirmContext = createContext<ConfirmFn | null>(null);
 
 /** Replaces window.confirm() with a dialog in the app's own system (a cotton
- * letterpress card, an ink-board confirm action -- deleting is the one thing this
- * dialog does, so it takes the primary recipe here, inverted from how a delete
- * control sits quietly in a list row). A native <dialog> gives focus trapping,
+ * surface and a clear destructive action). A native <dialog> gives focus trapping,
  * Escape-to-cancel and ::backdrop for free, so none of that is hand-rolled. Mount
  * once near the root; every descendant calls useConfirm(). */
 export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
@@ -45,6 +43,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
       {children}
       <dialog
         ref={dialogRef}
+        aria-labelledby="confirm-dialog-message"
         onCancel={(e) => {
           e.preventDefault();
           settle(false);
@@ -52,16 +51,16 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
         onClick={(e) => {
           if (e.target === dialogRef.current) settle(false);
         }}
-        className="m-auto rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] p-0 text-print shadow-[var(--edge-stock),var(--cast-stock)] backdrop:bg-[color-mix(in_oklab,var(--color-ink)_45%,transparent)]"
+        className="m-auto rounded-[var(--radius-card)] border border-rule bg-cotton p-0 text-print shadow-[var(--shadow-raised)] backdrop:bg-[color-mix(in_oklab,var(--color-ink)_45%,transparent)]"
       >
         {state && (
           <div className="w-[min(90vw,26rem)] p-6">
-            <p>{state.message}</p>
+            <p id="confirm-dialog-message">{state.message}</p>
             <div className="mt-6 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => settle(false)}>
                 {t('cancel')}
               </Button>
-              <Button type="button" variant="primary" onClick={() => settle(true)}>
+              <Button type="button" variant="danger" onClick={() => settle(true)}>
                 {t('confirm')}
               </Button>
             </div>

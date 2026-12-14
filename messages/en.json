@@ -453,6 +453,7 @@
     "eyebrow": "Account",
     "title": "Billing",
     "loading": "Loading…",
+    "loadError": "Could not load billing information. Please try again.",
     "noSubscription": "No active subscription.",
     "subscribe": "Subscribe",
     "manage": "Manage billing",

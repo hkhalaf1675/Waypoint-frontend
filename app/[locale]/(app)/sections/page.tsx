@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { FieldType, Section } from '@/lib/api-types';
 import { Link } from '@/i18n/navigation';
-import { Button, Card, EmptyState, Input, PageHeader, Select } from '@/components/ui';
+import { Button, Card, EmptyState, Feedback, Input, PageHeader, Select } from '@/components/ui';
 import { useConfirm } from '@/components/confirm-dialog';
 
 type SectionTemplate = 'blank' | 'reading' | 'watchlist' | 'trades' | 'finance';
@@ -159,15 +159,15 @@ export default function SectionsPage() {
         </Card>
       )}
 
-      <p className="mt-2 min-h-5 text-sm text-muted" role="status" aria-live="polite">
+      <Feedback tone="success" className="mt-2 min-h-5">
         {createSection.isSuccess || renameSection.isSuccess || removeSection.isSuccess ? t('actionSaved') : ''}
-      </p>
+      </Feedback>
       {(createSection.isError || renameSection.isError || removeSection.isError) && (
-        <p className="mt-2 text-sm text-error" role="alert">{t('actionFailed')}</p>
+        <Feedback tone="error" className="mt-2">{t('actionFailed')}</Feedback>
       )}
 
       {isError ? (
-        <p className="mt-6 text-sm text-error" role="alert">{t('loadError')}</p>
+        <Feedback tone="error" className="mt-6">{t('loadError')}</Feedback>
       ) : isLoading ? (
         <p className="mt-6 text-sm text-muted">{t('loading')}</p>
       ) : (
@@ -191,7 +191,7 @@ export default function SectionsPage() {
                 <Button
                   type="submit"
                   variant="accent"
-                  className="min-h-0 h-8 px-3 text-xs"
+                  className="min-h-10 px-3 text-xs"
                   disabled={renameSection.isPending}
                 >
                   {t('save')}
@@ -199,7 +199,7 @@ export default function SectionsPage() {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="min-h-0 h-8 px-1 text-xs"
+                  className="min-h-10 px-2 text-xs"
                   onClick={() => setEditingId(null)}
                 >
                   {t('cancel')}

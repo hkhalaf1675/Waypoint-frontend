@@ -1,4 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
+:where(*, *::before, *::after) { border-color: var(--color-rule); }
 html, body { overflow-x: clip; }
 html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
 body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
@@ -21,8 +22,8 @@ button, input, select, textarea { font: inherit; }
 [data-slot] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 [data-slot]:has(> img) > :not(img):not([data-keep]) { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
-/* photographs: muted sepia=8 */
-[data-slot] > img { filter: saturate(0.65) contrast(0.97) sepia(0.08); }
+/* Keep product captures crisp so real interface details remain legible. */
+[data-slot] > img { filter: none; }
 
 /* Small, quick movements give the interface a little life while keeping the
    paper-and-ink feel. Each route uses one entrance treatment; hover motion is
@@ -35,15 +36,15 @@ button, input, select, textarea { font: inherit; }
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-5px) rotate(0.25deg); }
 }
-.page-enter { animation: waypoint-enter 520ms var(--ease-out) both; }
-.app-page-enter { animation: waypoint-enter 320ms var(--ease-out) both; }
+.page-enter { animation: waypoint-enter 420ms var(--ease-out) both; }
+.app-page-enter { animation: waypoint-enter 240ms var(--ease-out) both; }
 .hero-art { animation: waypoint-enter 700ms var(--ease-out) 100ms both; }
 .hero-art-secondary { animation: waypoint-enter 700ms var(--ease-out) 220ms both; }
 .marketing-row { transition: background-color var(--dur-short) var(--ease-out); }
 .marketing-row img {
   transition: transform 520ms var(--ease-out), box-shadow 520ms var(--ease-out);
 }
-.marketing-row:hover img { transform: translateY(-4px) scale(1.008); box-shadow: var(--cast-stock-lift); }
+.marketing-row:hover img { transform: translateY(-4px) scale(1.008); box-shadow: var(--shadow-raised); }
 .marketing-nav-link { transition: color var(--dur-short) var(--ease-out); }
 .marketing-nav-link:hover { color: var(--color-accent-2); }
 .brand-mark {
@@ -54,7 +55,7 @@ button, input, select, textarea { font: inherit; }
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid color-mix(in oklab, var(--color-accent) 52%, var(--color-rule));
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: color-mix(in oklab, var(--color-accent) 17%, var(--color-cotton));
   transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
 }
@@ -71,7 +72,7 @@ button, input, select, textarea { font: inherit; }
 .brand-mark::after { width: 11px; height: 1.5px; transform: rotate(-48deg); border-radius: 2px; background: var(--color-accent-2); }
 .group\/brand:hover .brand-mark { transform: rotate(-8deg) scale(1.06); background: color-mix(in oklab, var(--color-accent) 28%, var(--color-cotton)); }
 .nav-item-icon { transition: transform var(--dur-short) var(--ease-out); }
-.group:hover .nav-item-icon { transform: scale(1.08); }
+.group:hover .nav-item-icon { transform: translateY(-1px); }
 .app-workspace { width: 100%; }
 .app-list-row { animation: waypoint-enter 400ms var(--ease-out) both; transition: background-color var(--dur-short) var(--ease-out); }
 .app-list-row:nth-of-type(2) { animation-delay: 35ms; }
@@ -80,9 +81,7 @@ button, input, select, textarea { font: inherit; }
 .app-list-row:nth-of-type(5) { animation-delay: 140ms; }
 .app-list-row:hover { background-color: color-mix(in oklab, var(--color-accent) 5%, var(--color-cotton)); }
 .app-workspace > :is(form, [role="status"]) { transition: box-shadow var(--dur-short) var(--ease-out); }
-#main-content {
-  background: radial-gradient(ellipse at 96% 0%, color-mix(in oklab, var(--color-accent) 9%, transparent), transparent 38rem), var(--color-paper);
-}
+#main-content { background: var(--color-paper); }
 .empty-state {
   display: flex;
   min-height: 168px;
@@ -91,7 +90,7 @@ button, input, select, textarea { font: inherit; }
   gap: 20px;
   padding: 28px;
   color: var(--color-muted);
-  background: radial-gradient(ellipse at 22% 50%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 24rem);
+  background: var(--color-cotton);
 }
 .empty-state-mark {
   display: grid;
@@ -99,15 +98,67 @@ button, input, select, textarea { font: inherit; }
   height: 64px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid color-mix(in oklab, var(--color-accent) 24%, var(--color-rule));
-  border-radius: 20px;
-  background: color-mix(in oklab, var(--color-accent) 12%, var(--color-cotton));
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
   color: var(--color-accent-2);
-  animation: empty-mark-breathe 4.5s ease-in-out infinite;
 }
-@keyframes empty-mark-breathe {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
+.app-workspace { max-width: 76rem; }
+.app-workspace > form { align-items: center; }
+.app-workspace > form input, .app-workspace > form select { min-width: 0; }
+.app-list-row { border-radius: 0; }
+.app-list-row:focus-within { background: color-mix(in oklab, var(--color-accent) 5%, var(--color-cotton)); }
+.menu-surface {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-input);
+  background: var(--color-cotton);
+  box-shadow: var(--shadow-subtle);
+}
+.menu-item {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-input);
+}
+.menu-item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.feedback-message {
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  padding: 8px 12px;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.feedback-success { border-color: color-mix(in oklab, var(--color-success) 20%, transparent); background: var(--color-success-soft); color: var(--color-success); }
+.feedback-warning { border-color: color-mix(in oklab, var(--color-warning) 20%, transparent); background: var(--color-warning-soft); color: var(--color-warning); }
+.feedback-error { border-color: color-mix(in oklab, var(--color-error) 20%, transparent); background: var(--color-error-soft); color: var(--color-error); }
+.feedback-info { border-color: var(--color-rule); background: var(--color-paper-2); color: var(--color-ink-2); }
+.feedback-message.feedback-empty { min-height: 20px; border-color: transparent; padding: 0; background: transparent; }
+.wp-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-muted) 50%), linear-gradient(135deg, var(--color-muted) 50%, transparent 50%);
+  background-position: right 16px center, right 12px center;
+  background-repeat: no-repeat;
+  background-size: 4px 6px;
+}
+:dir(rtl) .wp-select { background-position: left 16px center, left 12px center; }
+.data-table { border-collapse: collapse; min-width: 100%; }
+.data-table thead { background: var(--color-paper-2); }
+.data-table th { color: var(--color-muted); font-weight: 600; text-align: start; }
+.data-table tbody tr:not(.bg-paper-2):hover { background: color-mix(in oklab, var(--color-accent) 5%, var(--color-cotton)); }
+.data-table tfoot { background: var(--color-paper-2); font-weight: 500; }
+.data-table :is(th, td) { vertical-align: middle; }
+.marketing-nav-link { display: inline-flex; min-height: 40px; align-items: center; }
+.bn-toolbar { overscroll-behavior: contain; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), a { touch-action: manipulation; }
+::placeholder { opacity: 1; }
+@media (max-width: 48rem) {
+  #main-content { padding: 20px 16px; }
+  .app-workspace { max-width: 100%; }
+  .app-workspace h1 { font-size: clamp(1.75rem, 8vw, 2.5rem); }
+  .empty-state { align-items: flex-start; }
+  .marketing-nav-link { min-height: 44px; }
 }
 .note-detail, .note-writing-area, .note-editor, .note-editor .bn-container, .note-editor .bn-editor {
   min-width: 0;
@@ -119,6 +170,6 @@ button, input, select, textarea { font: inherit; }
 }
 @media (max-width: 40rem) {
   .empty-state { min-height: 144px; justify-content: flex-start; gap: 14px; padding: 20px; }
-  .empty-state-mark { width: 52px; height: 52px; border-radius: 16px; }
+  .empty-state-mark { width: 52px; height: 52px; border-radius: var(--radius-card); }
   .empty-state-mark svg { width: 40px; height: 40px; }
 }

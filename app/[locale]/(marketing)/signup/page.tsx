@@ -46,16 +46,16 @@ export default function SignupPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
           <div>
             <Label htmlFor="email">{t('email')}</Label>
-            <Input id="email" type="email" autoComplete="email" className="mt-1.5" {...register('email')} />
-            <FieldError>{errors.email?.message}</FieldError>
+            <Input id="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} className="mt-1.5" {...register('email')} />
+            <FieldError id="email-error">{errors.email?.message}</FieldError>
           </div>
           <div>
             <Label htmlFor="password">{t('password')}</Label>
-            <Input id="password" type="password" autoComplete="new-password" className="mt-1.5" {...register('password')} />
+            <Input id="password" type="password" autoComplete="new-password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'password-error' : undefined} className="mt-1.5" {...register('password')} />
             <p className="mt-1.5 text-xs text-muted">{tSignup('passwordHint')}</p>
-            <FieldError>{errors.password?.message}</FieldError>
+            <FieldError id="password-error">{errors.password?.message}</FieldError>
           </div>
-          <div role="alert"><FieldError>{serverError}</FieldError></div>
+          <FieldError>{serverError}</FieldError>
           <Button type="submit" variant="accent" disabled={isSubmitting} className="w-full">
             {isSubmitting ? tSignup('submitting') : tSignup('submit')}
           </Button>

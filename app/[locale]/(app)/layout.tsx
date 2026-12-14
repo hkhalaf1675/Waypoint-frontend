@@ -55,10 +55,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     // -- the sidebar looked full-height on the Section detail page only because that
     // page's own content happened to be tall enough to cover the viewport anyway.
     <div className="flex min-h-screen flex-col md:h-screen md:flex-row">
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[var(--z-tooltip)] focus:rounded-[var(--radius-input)] focus:bg-cotton focus:px-4 focus:py-2 focus:text-print focus:shadow-[var(--cast-stock)]">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[var(--z-tooltip)] focus:rounded-[var(--radius-input)] focus:bg-cotton focus:px-4 focus:py-2 focus:text-print focus:shadow-[var(--shadow-subtle)]">
         {t('skipToContent')}
       </a>
-      <aside className={`flex shrink-0 flex-col border-b border-rule bg-paper-2 px-4 py-4 transition-[width] md:border-b-0 md:border-r md:px-5 md:py-6 rtl:md:border-r-0 rtl:md:border-l ${sidebarCollapsed ? 'md:w-20' : 'md:w-60'}`}>
+      <aside className={`flex shrink-0 flex-col border-b border-rule bg-paper-2 px-4 py-4 transition-[width] duration-200 md:border-b-0 md:border-r md:px-5 md:py-6 rtl:md:border-r-0 rtl:md:border-l ${sidebarCollapsed ? 'md:w-20' : 'md:w-60'}`}>
         <div className="flex items-center justify-between gap-2">
           <Link href="/todos" className={`group/brand flex items-center gap-2.5 font-display text-xl text-ink ${sidebarCollapsed ? 'md:sr-only' : ''}`}>
             <span aria-hidden="true" className="brand-mark"><span /></span>
@@ -77,10 +77,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <summary className="min-h-10 cursor-pointer list-none rounded-[var(--radius-input)] px-3 py-2 text-sm text-muted hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-focus">
               {t('account')}
             </summary>
-            <div className="absolute end-0 bottom-full z-[var(--z-dropdown)] mb-2 min-w-36 rounded-[var(--radius-input)] border border-rule bg-paper px-2 py-2 shadow-[var(--cast-stock)]">
-              <Link href="/settings/profile" className="block rounded-[var(--radius-input)] px-3 py-2 text-sm text-muted hover:bg-paper-2 hover:text-ink">{t('profile')}</Link>
-              <Link href="/settings/billing" className="block rounded-[var(--radius-input)] px-3 py-2 text-sm text-muted hover:bg-paper-2 hover:text-ink">{t('billing')}</Link>
-              <button onClick={() => logout().then(() => router.push('/login'))} className="block w-full rounded-[var(--radius-input)] px-3 py-2 text-start text-sm text-muted hover:bg-paper-2 hover:text-accent-2">{t('logout')}</button>
+            <div className="menu-surface absolute end-0 bottom-full z-[var(--z-dropdown)] mb-2 min-w-36 p-1">
+              <Link href="/settings/profile" className="menu-item text-sm text-muted hover:bg-paper-2 hover:text-ink">{t('profile')}</Link>
+              <Link href="/settings/billing" className="menu-item text-sm text-muted hover:bg-paper-2 hover:text-ink">{t('billing')}</Link>
+              <button onClick={() => logout().then(() => router.push('/login'))} className="menu-item w-full text-start text-sm text-muted hover:bg-paper-2 hover:text-error">{t('logout')}</button>
             </div>
           </details>
           <div className="hidden md:block md:space-y-1">
@@ -89,7 +89,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               href="/settings/profile"
               aria-current={pathname.startsWith('/settings/profile') ? 'page' : undefined}
               title={sidebarCollapsed ? t('profile') : undefined}
-              className={`block rounded-[var(--radius-input)] px-3 py-2 text-sm text-muted hover:bg-paper-3 hover:text-ink ${sidebarCollapsed ? 'md:px-2 md:text-center' : ''}`}
+              className={`flex min-h-10 items-center rounded-[var(--radius-input)] px-3 py-2 text-sm text-muted hover:bg-paper-3 hover:text-ink ${sidebarCollapsed ? 'md:justify-center md:px-2 md:text-center' : ''}`}
             >
               {sidebarCollapsed ? <span className="md:sr-only">{t('profile')}</span> : t('profile')}
               {sidebarCollapsed && <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="mx-auto hidden md:block"><circle cx="10" cy="6.5" r="3"/><path d="M4 17a6 6 0 0 1 12 0"/></svg>}
@@ -98,7 +98,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               href="/settings/billing"
               aria-current={pathname.startsWith('/settings/billing') ? 'page' : undefined}
               title={sidebarCollapsed ? t('billing') : undefined}
-              className={`block rounded-[var(--radius-input)] px-3 py-2 text-sm text-muted hover:bg-paper-3 hover:text-ink ${sidebarCollapsed ? 'md:px-2 md:text-center' : ''}`}
+              className={`flex min-h-10 items-center rounded-[var(--radius-input)] px-3 py-2 text-sm text-muted hover:bg-paper-3 hover:text-ink ${sidebarCollapsed ? 'md:justify-center md:px-2 md:text-center' : ''}`}
             >
               {sidebarCollapsed ? <span className="md:sr-only">{t('billing')}</span> : t('billing')}
               {sidebarCollapsed && <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="mx-auto hidden md:block"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M3 8h14M6 13h3"/></svg>}
@@ -108,7 +108,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             onClick={() => logout().then(() => router.push('/login'))}
             aria-label={sidebarCollapsed ? t('logout') : undefined}
             title={sidebarCollapsed ? t('logout') : undefined}
-            className={`hidden w-full rounded-[var(--radius-input)] px-3 py-2 text-start text-sm text-muted hover:bg-paper-3 hover:text-accent-2 md:block ${sidebarCollapsed ? 'md:px-2 md:text-center' : ''}`}
+            className={`hidden min-h-10 w-full items-center rounded-[var(--radius-input)] px-3 py-2 text-start text-sm text-muted hover:bg-paper-3 hover:text-accent-2 md:flex ${sidebarCollapsed ? 'md:justify-center md:px-2 md:text-center' : ''}`}
           >
             {sidebarCollapsed ? <><span className="md:sr-only">{t('logout')}</span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="mx-auto hidden md:block"><path d="M8 4H4v12h4M11 7l4 3-4 3M6 10h9"/></svg></> : t('logout')}
           </button>
@@ -128,7 +128,7 @@ function NavItem({ item, active, collapsed, label }: {
   label: string;
 }) {
   return (
-    <Link href={item.href} aria-current={active ? 'page' : undefined} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined} className={`group flex shrink-0 items-center gap-2 rounded-[var(--radius-input)] px-3 py-2 text-sm transition-[color,background-color,transform] duration-[var(--dur-short)] ease-[var(--ease-out)] hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-focus md:gap-3 rtl:hover:-translate-x-0.5 ${collapsed ? 'md:justify-center md:px-2' : ''} ${active ? 'bg-board text-board-type' : 'text-muted hover:bg-paper-3 hover:text-ink'}`}>
+    <Link href={item.href} aria-current={active ? 'page' : undefined} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined} className={`group flex min-h-10 shrink-0 items-center gap-2 rounded-[var(--radius-input)] border border-transparent px-3 py-2 text-sm transition-[color,background-color,transform,border-color] duration-[var(--dur-short)] ease-[var(--ease-out)] hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-focus md:gap-3 rtl:hover:-translate-x-0.5 ${collapsed ? 'md:justify-center md:px-2' : ''} ${active ? 'border-rule border-s-[3px] border-s-accent-2 bg-cotton font-medium text-ink shadow-[var(--shadow-subtle)]' : 'text-muted hover:bg-paper-3 hover:text-ink'}`}>
       <span className="nav-item-icon"><NavIcon kind={item.icon} /></span>
       <span className={collapsed ? 'md:sr-only' : ''}>{label}</span>
     </Link>

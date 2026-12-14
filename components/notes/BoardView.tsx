@@ -96,7 +96,7 @@ export function BoardView({ notebookId, tagFilter = '', sortBy = 'updatedAt' }: 
   });
 
   if (notebookLoading) {
-    return <div role="status" className="space-y-2">{[0, 1].map((item) => <div key={item} className="h-12 animate-pulse rounded-[var(--radius-stock)] bg-paper-2" />)}</div>;
+    return <div role="status" className="space-y-2">{[0, 1].map((item) => <div key={item} className="h-12 animate-pulse rounded-[var(--radius-card)] bg-paper-2" />)}</div>;
   }
 
   if (notebookError || !notebook) {
@@ -203,7 +203,7 @@ export function BoardView({ notebookId, tagFilter = '', sortBy = 'updatedAt' }: 
           aria-label={t('newColumnPlaceholder')}
           className="min-h-9 w-48 py-1.5 text-sm"
         />
-        <Button type="submit" variant="outline" className="min-h-9 px-3 text-xs" disabled={updateColumns.isPending}>
+        <Button type="submit" variant="outline" className="min-h-10 px-3 text-xs" disabled={updateColumns.isPending}>
           {t('addColumn')}
         </Button>
       </form>
@@ -283,8 +283,8 @@ function BoardColumnView({
   return (
     <div
       ref={setNodeRef}
-      className={`flex w-64 shrink-0 flex-col gap-2 rounded-[var(--radius-stock)] p-3 transition-colors duration-[var(--dur-short)] ${
-        isOver ? 'bg-paper-3 ring-2 ring-board' : 'bg-paper-2 shadow-[var(--edge-stock)]'
+      className={`flex w-64 shrink-0 flex-col gap-2 rounded-[var(--radius-card)] p-3 transition-colors duration-[var(--dur-short)] ${
+        isOver ? 'bg-paper-3 ring-2 ring-board' : 'bg-paper-2 shadow-[var(--shadow-outline)]'
       }`}
     >
       <div className="flex items-center gap-1">
@@ -364,7 +364,7 @@ function NoteCard({ note, columns, currentColumnId, onMove }: { note: Note; colu
   return (
     <div
       ref={setNodeRef}
-      className={`relative rounded-[var(--radius-stock)] bg-cotton bg-[image:var(--tex-cotton)] p-3 pe-12 text-print shadow-[var(--edge-stock),var(--cast-stock)] transition-[opacity,box-shadow,transform] duration-[var(--dur-short)] hover:-translate-y-px hover:shadow-[var(--edge-stock),var(--cast-stock-lift)] focus-within:ring-2 focus-within:ring-focus ${
+      className={`relative rounded-[var(--radius-card)] border border-rule bg-cotton p-3 pe-12 text-print shadow-[var(--shadow-subtle)] transition-[opacity,box-shadow] duration-[var(--dur-short)] hover:shadow-[var(--shadow-raised)] focus-within:ring-2 focus-within:ring-focus ${
         isDragging ? 'opacity-40' : ''
       }`}
     >

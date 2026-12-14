@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { Section, Todo } from '@/lib/api-types';
-import { Badge, Button, Card, EmptyState, Input, PageHeader, Select } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Feedback, Input, PageHeader, Select } from '@/components/ui';
 import { LtrDate } from '@/components/ltr-date';
 import { useConfirm } from '@/components/confirm-dialog';
 
@@ -229,10 +229,10 @@ export default function TodosPage() {
                       className="min-h-0 min-w-0 flex-1 py-1.5 text-xs"
                       autoFocus
                     />
-                    <Button type="submit" variant="accent" className="min-h-0 h-8 px-2 text-xs" disabled={renameTopic.isPending}>
+                    <Button type="submit" variant="accent" className="min-h-10 px-3 text-xs" disabled={renameTopic.isPending}>
                       {t('save')}
                     </Button>
-                    <Button type="button" variant="ghost" className="min-h-0 h-8 px-1 text-xs" onClick={() => setEditingTopicId(null)}>
+                    <Button type="button" variant="ghost" className="min-h-10 px-2 text-xs" onClick={() => setEditingTopicId(null)}>
                       {t('cancel')}
                     </Button>
                   </form>
@@ -265,7 +265,7 @@ export default function TodosPage() {
                 aria-label={t('topicNamePlaceholder')}
                 className="min-h-0 min-w-0 flex-1 py-1.5 text-xs"
               />
-              <Button type="submit" variant="outline" className="min-h-0 h-8 shrink-0 px-3 text-xs" disabled={createTopic.isPending}>
+              <Button type="submit" variant="outline" className="min-h-10 shrink-0 px-3 text-xs" disabled={createTopic.isPending}>
                 {t('addTopic')}
               </Button>
             </form>
@@ -314,11 +314,11 @@ export default function TodosPage() {
             </Button>
           </form>
 
-          <p className="mt-2 min-h-5 text-sm text-muted" role="status" aria-live="polite">
+          <Feedback tone="success" className="mt-2 min-h-5">
             {createTodo.isSuccess || toggleDone.isSuccess || removeTodo.isSuccess || reassignTopic.isSuccess || createTopic.isSuccess || renameTopic.isSuccess || removeTopic.isSuccess ? t('actionSaved') : ''}
-          </p>
+          </Feedback>
           {(createTodo.isError || toggleDone.isError || removeTodo.isError || reassignTopic.isError || createTopic.isError || renameTopic.isError || removeTopic.isError) && (
-            <p className="mt-2 text-sm text-error" role="alert">{t('actionFailed')}</p>
+            <Feedback tone="error" className="mt-2">{t('actionFailed')}</Feedback>
           )}
 
           <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={t('filterLabel')}>
@@ -341,7 +341,7 @@ export default function TodosPage() {
           </div>
 
           {isError ? (
-            <p className="mt-6 text-sm text-error" role="alert">{t('loadError')}</p>
+            <Feedback tone="error" className="mt-6">{t('loadError')}</Feedback>
           ) : isLoading ? (
             <p className="mt-6 text-sm text-muted">{t('loading')}</p>
           ) : visibleTodos.length === 0 ? (

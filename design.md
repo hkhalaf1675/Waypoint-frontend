@@ -5,9 +5,9 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 ## System
 - Genre: modern-minimal
 - Shape of the first page (`/`): Workbench
-- Theme: Coral (deal 1/3, seed personal-productivity-saas-todos-f684)
+- Theme: warm neutral with olive accent
 - Axes: light/grotesk-sans/warm · posture: restrained
-- Redesign: full · scope: site (4 marketing pages) + app (6 app screens)
+- Redesign: full · scope: site (4 marketing pages) + app (8 app routes)
 
 ## Hero postures (marketing pages only; app screens recompose in-shell, no hero)
 - `/` — Stage: the day's ledger (todos, the next reminder, an open section) built live on the desk, 60% of the screen beside the head
@@ -16,36 +16,39 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 
 ## Chrome
 - Nav (marketing): a floating cotton-card pill, sticky, wordmark left, links and the signup chip right
-- Nav (app): the project's own sidebar (4 destinations earns it), restyled only — Coral surfaces, radius and type, never its structure
+- Nav (app): the project's own sidebar (4 destinations earns it), restyled with the shared neutral surfaces and olive accent
 - Footer (marketing): a mast — the wordmark large, one closing line beneath
 
 ## Signature
 The day's ledger: todos, the next reminder and an open custom section (a trade log / price watch / reading list), shown as real captured screens of the running app (via Chrome DevTools, framed in `data-slot`s per `imagery.md` § 4), never a built mock — the product runs and is reachable.
 
 ## Tokens
-`app/tokens.css` is the source of truth (written by `theme.mjs scaffold coral --redesign full`). The roles:
+`app/tokens.css` is the source of truth. The roles:
 ```css
 :root {
-  --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
-  --color-ink: oklch(21% 0.012 38); --color-muted: oklch(47% 0.013 45); --color-rule: oklch(87% 0.009 55);
-  --color-accent: oklch(74% 0.125 30); --color-accent-ink: oklch(21% 0.012 38); --color-focus: oklch(54% 0.17 30);
-  --color-cotton: oklch(98.8% 0.0045 80); --color-desk: oklch(94.3% 0.008 64); --color-print: oklch(23% 0.012 38);
-  --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70); --color-paid: oklch(55.5% 0.15 33);
+  --color-paper: #F7F6F2; --color-paper-2: #F0EFEA; --color-paper-3: #E8E6DF;
+  --color-ink: #242522; --color-muted: #686B63; --color-rule: #E8E6DF;
+  --color-control-border: #8F9088;
+  --color-accent: #78836A; --color-accent-ink: #FFFFFF; --color-focus: #536349;
+  --color-cotton: #FFFFFF; --color-print: #242522;
+  --color-board: #30332C; --color-board-type: #FFFFFF;
   --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
   --font-outlier: "Geist Mono", ui-monospace, monospace;
-  --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px; --radius-stock: 8px;
+  --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px;
+  --shadow-subtle: 0 1px 2px rgb(36 37 34 / 5%); --shadow-raised: 0 4px 12px rgb(36 37 34 / 8%);
 }
 ```
 Fonts load via `<link>` in `app/[locale]/layout.tsx` (General Sans from Fontshare, Geist Mono from Google Fonts) — neither ships through `next/font/google` in this install.
 
 ## Controls
-- Primary / accent: ink board (`.btn--ink` recipe) · 8px radius · 48px tall · pressed label
-- Outline: cotton letterpress card (`.btn--card` recipe) · same radius and height
-- Ghost / destructive: typographic, no card — `text-muted`/`text-ink-2` with an underline on hover
-- One filled-primary recipe on the page (ink board); never coral as a button fill — coral is the pressed "settled" ink, a link underline and the focus ring only
+- Primary: ink surface · accent: dark sage surface for readable white text · 8px radius · 44px tall
+- Outline: white surface with a subtle neutral border · same radius and height
+- Ghost: typographic, no card · destructive actions use semantic error styling
+- Ink is reserved for primary navigation/actions; sage marks the main contextual action, selected, success, and focus states
+- Semantic status tones use reusable success, warning, error, and information tokens
 
 ## Motion
-- Character: calm, restrained; one reveal at most per page (the hero only); under reduced motion everything ends at once (`base.css`'s `prefers-reduced-motion` block)
+- Character: calm and restrained; route reveals and interactive transitions respect reduced-motion preferences (`base.css`)
 
 ## Kept across every page (redesign.md § What a redesign keeps)
 Every link, form, field, handler, route, id and test hook; the EN/AR bilingual content and RTL layout; the `LtrDate`/`LtrDateRange` bidi-safe date rendering; the Finance section kind (`date`/`amount`/`flow` fields, day/month/year aggregation, income/outcome/net totals).

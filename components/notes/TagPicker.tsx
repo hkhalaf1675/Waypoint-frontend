@@ -96,13 +96,13 @@ export function TagPicker({ noteId, assignedTags }: TagPickerProps) {
         </button>
       ))}
       <div ref={rootRef} className="relative">
-        <button ref={triggerRef} type="button" className="inline-flex min-h-10 items-center justify-center rounded-[var(--radius-stock)] bg-cotton px-3 text-xs text-print shadow-[var(--edge-stock),var(--cast-stock)] hover:shadow-[var(--edge-stock),var(--cast-stock-lift)] focus-visible:outline-2 focus-visible:outline-focus" aria-expanded={isOpen} onClick={() => setIsOpen((value) => !value)}>
+        <button ref={triggerRef} type="button" className="inline-flex min-h-10 items-center justify-center rounded-[var(--radius-card)] border border-control-border bg-cotton px-3 text-xs text-print hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-focus" aria-expanded={isOpen} onClick={() => setIsOpen((value) => !value)}>
           + {t('addTags')}
         </button>
-        {isOpen && <div className="absolute start-0 top-full z-[var(--z-dropdown)] mt-1 w-64 rounded-[var(--radius-stock)] border border-rule bg-cotton p-3 shadow-[var(--cast-stock)]" role="region" aria-label={t('addTags')}>
+        {isOpen && <div className="menu-surface absolute start-0 top-full z-[var(--z-dropdown)] mt-1 w-64 p-3" role="region" aria-label={t('addTags')}>
           <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('searchTags')} aria-label={t('searchTags')} className="min-h-10" autoFocus />
           <div className="mt-2 max-h-40 space-y-1 overflow-y-auto">
-            {visibleTags.map((tag) => <button key={tag.id} type="button" aria-pressed={assignedIds.has(tag.id)} onClick={() => toggleTag(tag.id)} className="flex min-h-9 w-full items-center justify-between rounded-[var(--radius-input)] px-2 text-start text-sm hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-focus"><span className="truncate">{tag.name}</span><span className="text-xs text-muted">{assignedIds.has(tag.id) ? t('assigned') : t('add')}</span></button>)}
+            {visibleTags.map((tag) => <button key={tag.id} type="button" aria-pressed={assignedIds.has(tag.id)} onClick={() => toggleTag(tag.id)} className="menu-item flex w-full justify-between text-start text-sm text-print hover:bg-paper-2"><span className="truncate">{tag.name}</span><span className="text-xs text-muted">{assignedIds.has(tag.id) ? t('assigned') : t('add')}</span></button>)}
             {visibleTags.length === 0 && <p className="px-2 py-2 text-sm text-muted">{t('noTagsFound')}</p>}
           </div>
           <form onSubmit={(event) => { event.preventDefault(); if (newTagName.trim()) createTag.mutate(); }} className="mt-2 flex gap-1 border-t border-rule pt-2">
